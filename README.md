@@ -25,6 +25,27 @@ NomNom là website công thức nấu ăn giúp bạn trả lời câu hỏi que
 - **Giao diện HTML, CSS và JavaScript thuần:** dữ liệu đồ án được xử lý và lưu trong trình duyệt; đăng nhập Google dùng thư viện chính thức của Google và một hàm máy chủ để xác minh danh tính.
 - **Bố cục theo Figma và co giãn:** hiển thị tốt trên máy tính, máy tính bảng và điện thoại.
 
+## Cài đặt và sử dụng
+
+Mở terminal ở thư mục chứa `index.html` và `package.json`. Cần Node.js từ 22.9.
+
+```sh
+npm ci
+npm run dev
+```
+
+Mở [NomNom trên máy](http://localhost:3000/). Website cần chạy qua máy chủ cục bộ vì các trang và dữ liệu dùng đường dẫn tính từ thư mục gốc. Cách bật [đăng nhập Google](docs/GOOGLE-LOGIN.md) được hướng dẫn riêng.
+
+- Vào trang chủ để tìm công thức, lọc theo nguyên liệu hoặc so sánh giá.
+- Đăng ký hoặc đăng nhập để lưu, đánh giá và đăng công thức.
+- Mở [trang Liên hệ](contact.html) để góp ý. Góp ý của bản đồ án được lưu trong trình duyệt hiện tại.
+
+Chạy `npm test` để kiểm tra phần xác thực.
+
+## Tổ chức thư mục
+
+Theo mục 5 của Hướng dẫn đồ án IE104 (trang 3–4), thư mục gốc có `css/`, `js/`, `images/`, `index.html`, `about.html`, `contact.html`, `README.md` và `.gitignore`. Xem [cây thư mục NomNom](STRUCTURE.md) để tra các trang, tài nguyên và tệp cấu hình khác.
+
 ## 👥 Thành viên nhóm
 
 Nhóm: **11**

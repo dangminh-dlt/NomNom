@@ -199,15 +199,8 @@
     </section>
 
     <section class="contact" id="gop-y">
-      <div class="heading-row"><h2 class="tag tag--33">GÓP Ý</h2><span class="rule"></span></div>
-      <form class="card contact__form" id="contact-form" novalidate>
-        <p class="contact-lead">Bạn có góp ý hoặc câu hỏi? Hãy gửi cho NomNom nhé.</p>
-        <label>Họ tên<input name="name" type="text" autocomplete="name" required maxlength="80" placeholder="Ví dụ: Nguyễn Văn A"></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="ten@email.com"></label>
-        <label>Nội dung<textarea name="message" rows="5" required maxlength="2000" placeholder="Bạn muốn góp ý hoặc hỏi điều gì về NomNom?"></textarea></label>
-        <p class="contact__status" role="status" aria-live="polite" hidden></p>
-        <button class="btn btn--yellow" type="submit">Gửi góp ý</button>
-      </form>
+      <div class="heading-row"><h2 class="tag tag--33" id="lien-he">GÓP Ý</h2><span class="rule"></span></div>
+      <p>Bạn có góp ý hoặc câu hỏi? <a href="/contact.html">Mở trang Liên hệ</a>.</p>
     </section>
   </main>
 
@@ -259,7 +252,7 @@
                     <a href="/about.html">Về NomNom</a>
                     <a href="/about.html#huong-dan">Hướng dẫn sử dụng</a>
                     <a href="/about.html#faq">CÂU HỎI THƯỜNG GẶP</a>
-                    <a href="/about.html#gop-y">Liên hệ</a>
+                    <a href="/contact.html">Liên hệ</a>
                 </nav>
             </div>
             <div class="site-footer__contact">
@@ -423,24 +416,5 @@
         </div>
     </dialog>
     <!-- NOMNOM AUTH END -->
-<script>
-(function () {
-  const form = document.getElementById("contact-form");
-  if (!form) return;
-  const statusEl = form.querySelector(".contact__status");
-  const submitButton = form.querySelector("button[type=submit]");
-  function say(text, ok) { statusEl.textContent = text; statusEl.hidden = false; statusEl.className = "contact__status " + (ok ? "is-ok" : "is-err"); }
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    const data = { name: form.name.value.trim(), email: form.email.value.trim(), message: form.message.value.trim() };
-    if (!data.name || !data.email || !data.message) return say("Bạn hãy điền đủ họ tên, email và nội dung.", false);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) return say("Bạn hãy nhập địa chỉ email hợp lệ.", false);
-    submitButton.disabled = true;
-    NomNom.data.post("/contact", data).then(function () {
-      form.reset(); say("Cảm ơn bạn! Góp ý đã được ghi lại.", true);
-    }).catch(function (err) { say(err.message, false); }).then(function () { submitButton.disabled = false; });
-  });
-})();
-</script>
 </body>
 </html>

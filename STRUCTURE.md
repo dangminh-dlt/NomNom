@@ -6,10 +6,13 @@ Quy ước: đường dẫn trong HTML, CSS, JS dùng **đường dẫn tuyệt 
 
 ## Cây thư mục
 
+Mục 5 của Hướng dẫn đồ án IE104 (trang 3–4) là cơ sở cho các thư mục và trang ở gốc. Các thư mục còn lại chứa trang chức năng, dữ liệu, phông chữ, kiểm thử và phần xác thực Google của NomNom.
+
 ```text
 NomNom/
-├─ index.html, about.html, 404.html
+├─ index.html, about.html, contact.html, 404.html
 ├─ README.md, STRUCTURE.md, robots.txt, sitemap.xml, .gitignore
+├─ package.json, package-lock.json, vercel.json, .env.example
 ├─ pages/            # các trang còn lại
 │  └─ account/       # Góc của tôi
 ├─ css/
@@ -32,9 +35,10 @@ NomNom/
 | File | Chức năng |
 |---|---|
 | `index.html` | Trang chủ: banner, ô tìm kiếm, danh mục phổ biến, công thức nổi bật, công thức mới của cộng đồng, bảng vinh danh, lối vào lọc theo nguyên liệu tủ lạnh và so sánh giá. |
-| `about.html` | Trang Về chúng tôi: giới thiệu, hướng dẫn sử dụng (`#huong-dan`), câu hỏi thường gặp (`#faq`), gửi góp ý (`#gop-y`) và thông tin liên hệ (`#lien-he`). Không có `contact.html` riêng. |
+| `about.html` | Trang Về chúng tôi: giới thiệu, hướng dẫn sử dụng (`#huong-dan`), câu hỏi thường gặp (`#faq`) và liên kết sang trang Liên hệ. |
+| `contact.html` | Trang Liên hệ. Dùng kiểu dáng từ `css/pages/about.css` và xử lý biểu mẫu bằng `js/pages/contact.js`. |
 | `404.html` | Trang báo lỗi khi vào địa chỉ không tồn tại (Vercel tự dùng file này). |
-| `README.md` | Giới thiệu dự án, thành viên nhóm và các liên kết liên quan. |
+| `README.md` | Giới thiệu, hướng dẫn cài đặt và sử dụng, thành viên nhóm và các liên kết liên quan. |
 | `STRUCTURE.md` | File này: mô tả cấu trúc thư mục. |
 | `package.json`, `package-lock.json` | Thư viện Google chính thức, phiên bản phụ thuộc và các lệnh `npm run dev`, `npm test`. |
 | `.env.example` | Mẫu cấu hình `GOOGLE_CLIENT_ID`; sao chép thành `.env.local` để dùng trên máy. |
@@ -84,7 +88,7 @@ NomNom/
 | File | Dùng cho |
 |---|---|
 | `home.css` | Trang chủ (`index.html`). |
-| `about.css` | `about.html`. |
+| `about.css` | `about.html` và `contact.html`. |
 | `category.css` | `pages/category.html`. |
 | `listing.css` | Phần dùng chung của trang danh sách (category, search): thanh kết quả, khung xương khi tải, thẻ món. |
 | `search.css` | `pages/search.html`. |
@@ -122,6 +126,7 @@ NomNom/
 | File | Dùng cho |
 |---|---|
 | `home.js` | Trang chủ: banner, danh mục, công thức nổi bật, bảng vinh danh. |
+| `contact.js` | Liên hệ: kiểm tra biểu mẫu và lưu góp ý trong trình duyệt. |
 | `category.js` | Danh mục: lọc, sắp xếp, phân trang, trạng thái lưu trên URL. |
 | `listing.js` | Hàm dùng chung cho trang danh sách: vẽ thẻ món, phân trang, khung xương khi tải. |
 | `search.js` | Trang kết quả tìm kiếm. |
