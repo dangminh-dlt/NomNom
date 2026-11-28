@@ -120,7 +120,7 @@
             // Google can do kich thuoc khung: khong render vao phan tu display:none.
             entry.mount.hidden = false;
             googleId.renderButton(entry.mount, {
-                type: "standard", theme: "outline", size: "large", shape: "pill",
+                type: "standard", theme: "outline", size: "large", shape: "rectangular",
                 logo_alignment: "center", text: form.classList.contains("site-signup__form") ? "signup_with" : "signin_with", locale: "vi", width,
                 click_listener: () => { activeForm = form; entry.status.textContent = ""; }
             });
