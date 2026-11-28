@@ -4,6 +4,9 @@
 
 <h1 align="center">NomNom: Website công thức nấu ăn</h1>
 
+> Đăng nhập Google: xem [hướng dẫn cấu hình và chạy trên máy](docs/GOOGLE-LOGIN.md).
+> Người phụ trách cập nhật Vercel: xem [bàn giao Google Login](docs/BAN-GIAO-GOOGLE-LOGIN.md).
+
 <p align="center">
   <em>Tìm công thức, nấu theo nguyên liệu đang có trong tủ lạnh, so sánh giá nguyên liệu và chia sẻ món của chính bạn.</em>
 </p>
@@ -19,7 +22,7 @@ NomNom là website công thức nấu ăn giúp bạn trả lời câu hỏi que
 - **Nấu theo tủ lạnh:** chọn nguyên liệu đang có (hoặc tự nhập) và nhận gợi ý kèm nhãn *Đủ / Chưa đủ nguyên liệu*, phần trăm khớp, nguyên liệu còn thiếu.
 - **So sánh giá nguyên liệu:** xem giá một nguyên liệu ở 6 cửa hàng, sắp từ rẻ đến đắt, có ảnh minh họa cho 154 nguyên liệu.
 - **Cộng đồng:** đăng tải công thức kèm ảnh, lưu món yêu thích, đánh giá sao và bình luận.
-- **Chỉ dùng HTML, CSS và JavaScript thuần:** không framework, không thư viện ngoài, không backend; mọi xử lý chạy ngay trong trình duyệt.
+- **Giao diện HTML, CSS và JavaScript thuần:** dữ liệu đồ án được xử lý và lưu trong trình duyệt; đăng nhập Google dùng thư viện chính thức của Google và một hàm máy chủ để xác minh danh tính.
 - **Bố cục theo Figma và co giãn:** hiển thị tốt trên máy tính, máy tính bảng và điện thoại.
 
 ## 👥 Thành viên nhóm
