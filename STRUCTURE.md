@@ -1,15 +1,18 @@
 # NomNom: cấu trúc thư mục
 
-Website tĩnh gồm HTML, CSS và JavaScript thuần, không có máy chủ. Mỗi trang là một file `.html`, nạp CSS riêng của trang, phần dùng chung (header, footer, đăng nhập) và JS riêng của trang. Dữ liệu lấy từ `data/db.json`, người dùng thay đổi lưu trong `localStorage` của trình duyệt.
+Giao diện gồm HTML, CSS và JavaScript thuần. Mỗi trang là một file `.html`, nạp CSS riêng của trang, phần dùng chung (header, footer, đăng nhập) và JS riêng của trang. Dữ liệu lấy từ `data/db.json`, người dùng thay đổi lưu trong `localStorage` của trình duyệt. Riêng đăng nhập Google có hàm máy chủ tại `api/auth/google.js` để xác minh danh tính; xem [cách cấu hình](docs/GOOGLE-LOGIN.md).
 
 Quy ước: đường dẫn trong HTML, CSS, JS dùng **đường dẫn tuyệt đối từ gốc site** (`/css/...`, `/js/...`, `/images/...`, `/pages/...`), nên phải mở qua web server với thư mục chứa `index.html` làm thư mục gốc, không mở bằng `file://`.
 
 ## Cây thư mục
 
+Mục 5 của Hướng dẫn đồ án IE104 (trang 3–4) là cơ sở cho các thư mục và trang ở gốc. Các thư mục còn lại chứa trang chức năng, dữ liệu, phông chữ, kiểm thử và phần xác thực Google của NomNom.
+
 ```text
 NomNom/
-├─ index.html, about.html, 404.html
+├─ index.html, about.html, contact.html, 404.html
 ├─ README.md, STRUCTURE.md, robots.txt, sitemap.xml, .gitignore
+├─ package.json, package-lock.json, vercel.json, .env.example
 ├─ pages/            # các trang còn lại
 │  └─ account/       # Góc của tôi
 ├─ css/
@@ -19,6 +22,9 @@ NomNom/
 │  ├─ components/    # JS dùng chung nhiều trang
 │  └─ pages/         # mỗi trang một file JS
 ├─ data/             # dữ liệu JSON
+├─ api/auth/         # xác minh đăng nhập Google trên máy chủ
+├─ scripts/          # máy chủ chạy thử trên máy
+├─ tests/            # kiểm tra phần xác thực và luồng dữ liệu
 ├─ images/           # hình ảnh
 ├─ fonts/            # font chữ
 └─ docs/             # tài liệu phụ
@@ -29,12 +35,16 @@ NomNom/
 | File | Chức năng |
 |---|---|
 | `index.html` | Trang chủ: banner, ô tìm kiếm, danh mục phổ biến, công thức nổi bật, công thức mới của cộng đồng, bảng vinh danh, lối vào lọc theo nguyên liệu tủ lạnh và so sánh giá. |
-| `about.html` | Trang Về chúng tôi: giới thiệu, hướng dẫn sử dụng (`#huong-dan`), câu hỏi thường gặp (`#faq`), gửi góp ý (`#gop-y`) và thông tin liên hệ (`#lien-he`). Không có `contact.html` riêng. |
+| `about.html` | Trang Về chúng tôi: giới thiệu, hướng dẫn sử dụng (`#huong-dan`), câu hỏi thường gặp (`#faq`) và liên kết sang trang Liên hệ. |
+| `contact.html` | Trang Liên hệ. Dùng kiểu dáng từ `css/pages/about.css` và xử lý biểu mẫu bằng `js/pages/contact.js`. |
 | `404.html` | Trang báo lỗi khi vào địa chỉ không tồn tại (Vercel tự dùng file này). |
-| `README.md` | Giới thiệu dự án, thành viên nhóm và các liên kết liên quan. |
+| `README.md` | Giới thiệu, hướng dẫn cài đặt và sử dụng, thành viên nhóm và các liên kết liên quan. |
 | `STRUCTURE.md` | File này: mô tả cấu trúc thư mục. |
+| `package.json`, `package-lock.json` | Thư viện Google chính thức, phiên bản phụ thuộc và các lệnh `npm run dev`, `npm test`. |
+| `.env.example` | Mẫu cấu hình `GOOGLE_CLIENT_ID`; sao chép thành `.env.local` để dùng trên máy. |
+| `vercel.json` | Cấu hình website tĩnh từ thư mục gốc, cài phụ thuộc và hàm xác minh Google trên Vercel. |
 | `robots.txt`, `sitemap.xml` | Cho công cụ tìm kiếm: cho phép thu thập trang, chặn `pages/account/`, liệt kê các trang chính. |
-| `.gitignore` | Danh sách file không đưa lên git (`node_modules/`, `.vercel/`, file hệ thống). |
+| `.gitignore` | Danh sách file không đưa lên git (`node_modules/`, `.vercel/`, `.env.local`, file hệ thống). |
 
 ## `pages/`: các trang còn lại
 
@@ -78,7 +88,7 @@ NomNom/
 | File | Dùng cho |
 |---|---|
 | `home.css` | Trang chủ (`index.html`). |
-| `about.css` | `about.html`. |
+| `about.css` | `about.html` và `contact.html`. |
 | `category.css` | `pages/category.html`. |
 | `listing.css` | Phần dùng chung của trang danh sách (category, search): thanh kết quả, khung xương khi tải, thẻ món. |
 | `search.css` | `pages/search.html`. |
@@ -104,6 +114,7 @@ NomNom/
 |---|---|
 | `header.js` | Header: mở thanh tìm kiếm, menu, hiện tên người dùng khi đã đăng nhập, sửa liên kết footer. |
 | `auth.js` | Điều phối popup, đăng ký, đăng nhập, phiên đăng nhập. |
+| `google-auth.js` | Dựng nút Google cho hai popup, lấy cấu hình và xử lý kết quả đăng nhập qua luồng dùng chung. Được `auth.js` nạp tự động. |
 | `login.js`, `signup.js` | Kiểm tra form đăng nhập và đăng ký phía trình duyệt rồi gọi `auth.js`. |
 | `filter.js` | Bộ lọc dùng chung của danh mục và tủ lạnh (mở nhóm lọc, gửi lọc khi bấm Áp dụng). |
 | `fridge-filter.js` | Hộp thoại chọn nguyên liệu "TỦ LẠNH" ở trang chủ. |
@@ -115,6 +126,7 @@ NomNom/
 | File | Dùng cho |
 |---|---|
 | `home.js` | Trang chủ: banner, danh mục, công thức nổi bật, bảng vinh danh. |
+| `contact.js` | Liên hệ: kiểm tra biểu mẫu và lưu góp ý trong trình duyệt. |
 | `category.js` | Danh mục: lọc, sắp xếp, phân trang, trạng thái lưu trên URL. |
 | `listing.js` | Hàm dùng chung cho trang danh sách: vẽ thẻ món, phân trang, khung xương khi tải. |
 | `search.js` | Trang kết quả tìm kiếm. |
@@ -158,6 +170,8 @@ NomNom/
 | File | Chức năng |
 |---|---|
 | `doi-chieu-bao-cao.md` | Đối chiếu phương pháp và cấu trúc của nhóm với hai báo cáo tham khảo (MyTicket, Game Store) và danh sách việc còn lại cho báo cáo. |
+| `GOOGLE-LOGIN.md` | Cấu hình Google Web Client ID, chạy trên máy, thiết lập Vercel, phạm vi và cách kiểm tra đăng nhập Google. |
+| `BAN-GIAO-GOOGLE-LOGIN.md` | Danh sách tệp bàn giao, tên miền Google cần cho phép và các bước cập nhật Vercel. |
 
 ## Quy tắc đặt tên và làm việc nhóm
 

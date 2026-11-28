@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "functions": {
+    "api/auth/google.js": {
+      "maxDuration": 15
+    }
+  }
+}

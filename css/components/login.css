@@ -343,3 +343,108 @@
     opacity: 0.6;
     cursor: wait;
 }
+
+/* Google được dựng bằng nút chính thức; các kiểu này chỉ bố trí vùng bao ngoài. */
+.site-auth__google {
+    position: relative;
+    min-width: 0;
+}
+.site-auth__google-control {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+}
+.site-auth__google-mount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    min-width: 0;
+}
+.site-auth__google-fallback {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #747775;
+    border-radius: 22px;
+    background: white;
+    color: #1f1f1f;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+.site-auth__google-fallback:hover:not(:disabled) {
+    background: #f8f9fa;
+}
+.site-auth__google-fallback:focus-visible {
+    outline: 2px solid var(--auth-ink);
+    outline-offset: 3px;
+}
+.site-auth__google-fallback:disabled {
+    color: #5f6368;
+    cursor: wait;
+}
+.site-auth__google-logo {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+.site-auth__google-label {
+    min-width: 0;
+    text-align: center;
+}
+.site-auth__google-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #dedede;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: site-auth-google-spin 700ms linear infinite;
+}
+@keyframes site-auth-google-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-auth__google-spinner { animation: none; }
+    .site-auth__google-fallback { transition: none; }
+}
+.site-auth__google-status {
+    margin: 8px 0 0;
+    color: var(--auth-error);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.site-auth__google-status[data-tone="progress"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.site-auth__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 4px;
+    color: #666;
+    font-size: 13px;
+    text-align: center;
+}
+.site-auth__divider::before,
+.site-auth__divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #dedede;
+}

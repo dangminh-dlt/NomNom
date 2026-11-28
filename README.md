@@ -4,6 +4,9 @@
 
 <h1 align="center">NomNom: Website công thức nấu ăn</h1>
 
+> Đăng nhập Google: xem [hướng dẫn cấu hình và chạy trên máy](docs/GOOGLE-LOGIN.md).
+> Người phụ trách cập nhật Vercel: xem [bàn giao Google Login](docs/BAN-GIAO-GOOGLE-LOGIN.md).
+
 <p align="center">
   <em>Tìm công thức, nấu theo nguyên liệu đang có trong tủ lạnh, so sánh giá nguyên liệu và chia sẻ món của chính bạn.</em>
 </p>
@@ -19,8 +22,29 @@ NomNom là website công thức nấu ăn giúp bạn trả lời câu hỏi que
 - **Nấu theo tủ lạnh:** chọn nguyên liệu đang có (hoặc tự nhập) và nhận gợi ý kèm nhãn *Đủ / Chưa đủ nguyên liệu*, phần trăm khớp, nguyên liệu còn thiếu.
 - **So sánh giá nguyên liệu:** xem giá một nguyên liệu ở 6 cửa hàng, sắp từ rẻ đến đắt, có ảnh minh họa cho 154 nguyên liệu.
 - **Cộng đồng:** đăng tải công thức kèm ảnh, lưu món yêu thích, đánh giá sao và bình luận.
-- **Chỉ dùng HTML, CSS và JavaScript thuần:** không framework, không thư viện ngoài, không backend; mọi xử lý chạy ngay trong trình duyệt.
+- **Giao diện HTML, CSS và JavaScript thuần:** dữ liệu đồ án được xử lý và lưu trong trình duyệt; đăng nhập Google dùng thư viện chính thức của Google và một hàm máy chủ để xác minh danh tính.
 - **Bố cục theo Figma và co giãn:** hiển thị tốt trên máy tính, máy tính bảng và điện thoại.
+
+## Cài đặt và sử dụng
+
+Mở terminal ở thư mục chứa `index.html` và `package.json`. Cần Node.js từ 22.9.
+
+```sh
+npm ci
+npm run dev
+```
+
+Mở [NomNom trên máy](http://localhost:3000/). Website cần chạy qua máy chủ cục bộ vì các trang và dữ liệu dùng đường dẫn tính từ thư mục gốc. Cách bật [đăng nhập Google](docs/GOOGLE-LOGIN.md) được hướng dẫn riêng.
+
+- Vào trang chủ để tìm công thức, lọc theo nguyên liệu hoặc so sánh giá.
+- Đăng ký hoặc đăng nhập để lưu, đánh giá và đăng công thức.
+- Mở [trang Liên hệ](contact.html) để góp ý. Góp ý của bản đồ án được lưu trong trình duyệt hiện tại.
+
+Chạy `npm test` để kiểm tra phần xác thực.
+
+## Tổ chức thư mục
+
+Theo mục 5 của Hướng dẫn đồ án IE104 (trang 3–4), thư mục gốc có `css/`, `js/`, `images/`, `index.html`, `about.html`, `contact.html`, `README.md` và `.gitignore`. Xem [cây thư mục NomNom](STRUCTURE.md) để tra các trang, tài nguyên và tệp cấu hình khác.
 
 ## 👥 Thành viên nhóm
 

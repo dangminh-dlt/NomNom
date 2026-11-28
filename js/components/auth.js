@@ -367,4 +367,11 @@
         submitted(user) { setUser(user); afterLogin(); }
     };
     window.NomNomAuth = api;
+    // Mọi trang đã nạp auth.js đều dùng cùng nút Google; không phải sửa từng bản HTML.
+    if (availableDialogs.length) {
+        const googleScript = document.createElement("script");
+        googleScript.src = "/js/components/google-auth.js";
+        googleScript.async = true;
+        document.head.appendChild(googleScript);
+    }
 })();

@@ -27,7 +27,7 @@
   }
   NomNom.qs = buildQueryString;
 
-  /* Gọi vào "kho dữ liệu" (store.js), không có mạng/máy chủ. Lỗi (status >= 400) ném ApiError. */
+  /* Gọi kho dữ liệu store.js; riêng Google được chuyển tới máy chủ xác minh. Lỗi (status >= 400) ném ApiError. */
   function request(method, path, body, params) {
     return window.NomNomStore.run(method, path + buildQueryString(params), body).then(function (res) {
       const data = res.data;

@@ -283,10 +283,20 @@
     if (avatarImage && user.avatar) avatarImage.src = user.avatar;
     const coverImage = $(".profile-banner__bg img");
     if (coverImage && user.cover) coverImage.src = user.cover;
-    const vals = [user.email, user.username, "••••••••"];
+    const googleUser = user.authProvider === "google";
+    const vals = [user.email, user.username, googleUser ? "Đăng nhập bằng Google" : "••••••••"];
     $$(".acc-row__value").forEach(function (a, i) {
       const valueSpan = $("span", a);
       if (valueSpan && vals[i] != null) valueSpan.textContent = vals[i];
+      if (googleUser && (i === 0 || i === 2)) {
+        a.setAttribute("aria-disabled", "true");
+        a.setAttribute("tabindex", "-1");
+        a.title = "Email và mật khẩu được quản lý tại Google.";
+      } else {
+        a.removeAttribute("aria-disabled");
+        a.removeAttribute("tabindex");
+        a.removeAttribute("title");
+      }
     });
   }
 
@@ -404,6 +414,12 @@
           onSubmit: function (formValues) { return patch({ email: formValues.email.trim(), currentPassword: formValues.currentPassword }); } });
       },
       function () {
+        if (auth.user.authProvider === "google") {
+          openEditor({ title: "Đổi tên đăng nhập", fields: [
+            { name: "username", label: "Tên đăng nhập mới (3–24 ký tự a-z, 0-9, _ .)", value: auth.user.username, ac: "username" }],
+            onSubmit: function (formValues) { return patch({ username: formValues.username.trim().toLowerCase() }); } });
+          return;
+        }
         openEditor({ title: "Đổi tên đăng nhập", fields: [
           { name: "username", label: "Tên đăng nhập mới (3–24 ký tự a-z, 0-9, _ .)", value: auth.user.username, ac: "username" },
           { name: "currentPassword", label: "Mật khẩu hiện tại", type: "password", ac: "current-password" }],
@@ -423,11 +439,23 @@
     ];
     $$(".acc-row__value").forEach(function (a, i) {
       if (!defs[i]) return;
-      a.addEventListener("click", function (e) { e.preventDefault(); defs[i](); });
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (auth.user.authProvider === "google" && (i === 0 || i === 2)) return;
+        defs[i]();
+      });
     });
     const del = $('[data-action="delete-account"]');
     if (del) del.addEventListener("click", function (e) {
       e.preventDefault();
+      if (auth.user.authProvider === "google") {
+        openEditor({ title: "Xóa dữ liệu NomNom", submit: "Xóa vĩnh viễn", danger: true, fields: [
+          { name: "confirmation", label: 'Nhập "' + auth.user.username + '" để xóa dữ liệu NomNom trên trình duyệt này. Tài khoản Google vẫn được giữ nguyên.' }],
+          onSubmit: function (formValues) {
+            return nomNom.data.del("/me", { confirmation: formValues.confirmation }).then(function () { return auth.logout(); });
+          } });
+        return;
+      }
       openEditor({ title: "Xóa tài khoản", submit: "Xóa vĩnh viễn", danger: true, fields: [
         { name: "password", label: "Nhập mật khẩu để xác nhận. Thao tác không thể hoàn tác.", type: "password", ac: "current-password" }],
         onSubmit: function (formValues) {
