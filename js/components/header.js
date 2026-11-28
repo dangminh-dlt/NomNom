@@ -182,6 +182,29 @@
     initHeaderDropdowns();
     initHeaderSearch();
 
+    let uploadNavigationPending = false;
+    header.addEventListener("click", async event => {
+        const uploadLink = event.target.closest('a[data-header-route="upload"]');
+        if (!uploadLink || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+        const auth = window.NomNomAuth;
+        if (!auth) return; // Trang đăng bài tự kiểm tra khi mở trực tiếp.
+        event.preventDefault();
+        if (uploadNavigationPending) return;
+        uploadNavigationPending = true;
+        try {
+            await auth.ready;
+            if (isMobileMenuOpen()) setMobileMenu(false, true);
+            await auth.requireLogin();
+            location.assign(uploadLink.href);
+        } catch {
+            // Khi người dùng đóng cửa sổ đăng nhập, giữ nguyên trang.
+        } finally {
+            uploadNavigationPending = false;
+        }
+    });
+
     header.addEventListener("click", event => {
         const control = event.target.closest("[data-auth-action], [data-header-action]");
         if (!control) return;
