@@ -1,6 +1,6 @@
 # NomNom: cấu trúc thư mục
 
-Giao diện gồm HTML, CSS và JavaScript thuần. Mỗi trang là một file `.html`, nạp CSS riêng của trang, phần dùng chung (header, footer, đăng nhập) và JS riêng của trang. Dữ liệu lấy từ `data/db.json`, người dùng thay đổi lưu trong `localStorage` của trình duyệt. Riêng đăng nhập Google có hàm máy chủ tại `api/auth/google.js` để xác minh danh tính; xem [cách cấu hình](docs/GOOGLE-LOGIN.md).
+Giao diện gồm HTML, CSS và JavaScript thuần. Mỗi trang là một file `.html`, nạp CSS riêng của trang, phần dùng chung (header, footer, đăng nhập) và JS riêng của trang. Dữ liệu lấy từ `data/db.json`, người dùng thay đổi lưu trong `localStorage` của trình duyệt. Riêng đăng nhập Google có hàm máy chủ tại `api/auth/google.js` để xác minh danh tính (cấu hình qua biến môi trường `GOOGLE_CLIENT_ID`).
 
 Quy ước: đường dẫn trong HTML, CSS, JS dùng **đường dẫn tuyệt đối từ gốc site** (`/css/...`, `/js/...`, `/images/...`, `/pages/...`), nên phải mở qua web server với thư mục chứa `index.html` làm thư mục gốc, không mở bằng `file://`.
 
@@ -26,8 +26,7 @@ NomNom/
 ├─ scripts/          # máy chủ chạy thử trên máy
 ├─ tests/            # kiểm tra phần xác thực và luồng dữ liệu
 ├─ images/           # hình ảnh
-├─ fonts/            # font chữ
-└─ docs/             # tài liệu phụ
+└─ fonts/            # font chữ
 ```
 
 ## Các file ở thư mục gốc
@@ -44,7 +43,7 @@ NomNom/
 | `.env.example` | Mẫu cấu hình `GOOGLE_CLIENT_ID`; sao chép thành `.env.local` để dùng trên máy. |
 | `vercel.json` | Cấu hình website tĩnh từ thư mục gốc, cài phụ thuộc và hàm xác minh Google trên Vercel. |
 | `robots.txt`, `sitemap.xml` | Cho công cụ tìm kiếm: cho phép thu thập trang, chặn `pages/account/`, liệt kê các trang chính. |
-| `.gitignore` | Danh sách file không đưa lên git (`node_modules/`, `.vercel/`, `.env.local`, file hệ thống). |
+| `.gitignore` | Danh sách file và thư mục không đưa lên git (`node_modules/`, `.vercel/`, `.env.local`, `docs/`, file hệ thống). |
 
 ## `pages/`: các trang còn lại
 
@@ -164,14 +163,6 @@ NomNom/
 |---|---|
 | `inter-variable.woff2` | Font Inter biến thể đã cắt gọn (độ đậm 100 đến 900), nạp bằng `@font-face` trong `css/components/header.css`. |
 | `OFL.txt` | Giấy phép SIL Open Font License của font Inter. |
-
-## `docs/`
-
-| File | Chức năng |
-|---|---|
-| `doi-chieu-bao-cao.md` | Đối chiếu phương pháp và cấu trúc của nhóm với hai báo cáo tham khảo (MyTicket, Game Store) và danh sách việc còn lại cho báo cáo. |
-| `GOOGLE-LOGIN.md` | Cấu hình Google Web Client ID, chạy trên máy, thiết lập Vercel, phạm vi và cách kiểm tra đăng nhập Google. |
-| `BAN-GIAO-GOOGLE-LOGIN.md` | Danh sách tệp bàn giao, tên miền Google cần cho phép và các bước cập nhật Vercel. |
 
 ## Quy tắc đặt tên và làm việc nhóm
 

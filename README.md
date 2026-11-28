@@ -4,9 +4,6 @@
 
 <h1 align="center">NomNom: Website công thức nấu ăn</h1>
 
-> Đăng nhập Google: xem [hướng dẫn cấu hình và chạy trên máy](docs/GOOGLE-LOGIN.md).
-> Người phụ trách cập nhật Vercel: xem [bàn giao Google Login](docs/BAN-GIAO-GOOGLE-LOGIN.md).
-
 <p align="center">
   <em>Tìm công thức, nấu theo nguyên liệu đang có trong tủ lạnh, so sánh giá nguyên liệu và chia sẻ món của chính bạn.</em>
 </p>
@@ -34,7 +31,7 @@ npm ci
 npm run dev
 ```
 
-Mở [NomNom trên máy](http://localhost:3000/). Website cần chạy qua máy chủ cục bộ vì các trang và dữ liệu dùng đường dẫn tính từ thư mục gốc. Cách bật [đăng nhập Google](docs/GOOGLE-LOGIN.md) được hướng dẫn riêng.
+Mở [NomNom trên máy](http://localhost:3000/). Website cần chạy qua máy chủ cục bộ vì các trang và dữ liệu dùng đường dẫn tính từ thư mục gốc. Để bật đăng nhập Google trên máy, sao chép `.env.example` thành `.env.local` và điền `GOOGLE_CLIENT_ID`.
 
 - Vào trang chủ để tìm công thức, lọc theo nguyên liệu hoặc so sánh giá.
 - Đăng ký hoặc đăng nhập để lưu, đánh giá và đăng công thức.
