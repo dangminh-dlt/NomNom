@@ -275,35 +275,68 @@
 }
 
 /* Popup xác nhận đăng xuất */
+.site-auth--confirm {
+    border-radius: 16px;
+}
 .site-auth--confirm .site-auth__content {
-    padding-top: 32px;
+    padding: 24px;
+}
+.site-auth--confirm .site-auth__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
 }
 .site-auth__confirm-text {
-    margin: 0 0 24px;
-    text-align: center;
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 24px;
+}
+.site-auth__confirm-error {
+    margin: 8px 0 0;
+    color: var(--auth-error);
+    font-size: 14px;
 }
 .site-auth__confirm-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 24px;
 }
-.site-auth__confirm-actions .site-auth__submit {
-    font-size: 18px;
-}
-.site-auth__cancel {
-    min-height: 50px;
-    padding: 8px 12px;
-    border: 1px solid var(--auth-ink);
-    border-radius: 1px;
-    background: white;
-    color: var(--auth-ink);
+.site-auth__confirm-actions button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 12px;
     font: inherit;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
 }
-.site-auth__cancel:hover {
+.site-auth__confirm-actions button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+.site-auth__cancel {
     background: #f3f3f3;
+    color: var(--auth-ink);
+}
+.site-auth__cancel:hover:not(:disabled) {
+    background: #eaeaea;
+}
+.site-auth__confirm-submit {
+    min-width: 150px;
+    background: #fff1f2;
+    color: #be123c;
+}
+.site-auth__confirm-submit:hover:not(:disabled) {
+    background: #ffe4e6;
+}
+@media (max-width: 639px) {
+    .site-auth__confirm-actions {
+        flex-direction: column-reverse;
+    }
 }
 
 .site-auth__submit:disabled {

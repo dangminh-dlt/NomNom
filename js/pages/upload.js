@@ -5,7 +5,10 @@ const SCROLLSPY_OFFSET = 140;
 const MAX_IMAGE_SIDE = 1600;
 const MAX_UPLOAD_BYTES = 2.8 * 1024 * 1024; // giới hạn 3MB (tính trên dữ liệu gốc)
 const MAX_GALLERY = 5;
-const DRAFT_KEY = "nomnom:upload-draft:v1";
+const DRAFT_KEY_PREFIX = "nomnom:upload-draft:v2:";
+let draftOwnerId = null;
+let draftKey = null;
+let draftReady = false;
 const api = window.NomNom.data;
 const esc = window.NomNom.esc;
 
@@ -417,14 +420,19 @@ function collectDraft() {
 
 function isDraftEmpty(draft) {
     return !draft.title && !draft.description && !draft.prep && !draft.cook && !draft.cost
+        && !draft.category && !draft.region && !draft.tested && (!draft.servings || draft.servings === servingsInput.defaultValue)
+        && !Object.values(draft.nutrition || {}).some(Boolean)
         && !draft.quickSteps.some(Boolean) && !draft.steps.some(Boolean) && !(draft.ingredients || []).length;
 }
 
 function saveDraft(manual) {
+    if (!draftKey || !draftReady) return;
+    clearTimeout(draftTimer);
+    draftTimer = null;
     try {
         const draft = collectDraft();
-        if (isDraftEmpty(draft)) { localStorage.removeItem(DRAFT_KEY); draftClearBtn.hidden = true; }
-        else { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); draftClearBtn.hidden = false; }
+        if (isDraftEmpty(draft)) { localStorage.removeItem(draftKey); draftClearBtn.hidden = true; }
+        else { localStorage.setItem(draftKey, JSON.stringify(draft)); draftClearBtn.hidden = false; }
         if (manual) setStatus("Đã lưu bản nháp trên trình duyệt này (ảnh cần chọn lại khi quay lại).", "ok");
     } catch (e) {
         if (manual) setStatus("Không thể lưu bản nháp trên trình duyệt này.", "error");
@@ -433,14 +441,14 @@ function saveDraft(manual) {
 
 let draftTimer = null;
 function scheduleDraft() {
-    if (submitting) return;
+    if (!draftReady || submitting) return;
     clearTimeout(draftTimer);
     draftTimer = setTimeout(() => saveDraft(false), 600);
 }
 
 function loadDraft() {
     try {
-        const raw = localStorage.getItem(DRAFT_KEY);
+        const raw = localStorage.getItem(draftKey);
         return raw ? JSON.parse(raw) : null;
     } catch (e) {
         return null;
@@ -449,7 +457,8 @@ function loadDraft() {
 
 function clearDraft() {
     clearTimeout(draftTimer);
-    try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* bỏ qua */ }
+    draftTimer = null;
+    try { localStorage.removeItem(draftKey); } catch (e) { /* bỏ qua */ }
     draftClearBtn.hidden = true;
 }
 
@@ -460,6 +469,8 @@ function applyDraft(draft) {
         // Bản nháp lưu tên hiển thị của danh mục, còn value của <option> là id: khớp theo cả hai
         const opt = Array.from(categoryInput.options).find(option => option.value === draft.category || option.textContent.trim() === draft.category);
         if (opt) categoryInput.value = opt.value;
+    } else {
+        categoryInput.value = "";
     }
     priceInput.value = draft.cost || "";
     if (draft.servings) servingsInput.value = draft.servings;
@@ -859,7 +870,11 @@ async function handleSubmit(event) {
         if (!window.NomNomAuth || typeof window.NomNomAuth.requireLogin !== "function") {
             throw new Error("Chức năng đăng nhập chưa sẵn sàng, vui lòng tải lại trang.");
         }
-        await window.NomNomAuth.requireLogin();
+        const user = await window.NomNomAuth.requireLogin();
+        if (user.id !== draftOwnerId) {
+            location.reload();
+            return;
+        }
     } catch (error) {
         if (error && error.message) setStatus(error.message, "error");
         else setStatus("Bạn cần đăng nhập để đăng tải công thức.", "error");
@@ -1000,14 +1015,45 @@ async function loadCategories() {
 }
 
 async function init() {
+    const auth = window.NomNomAuth;
+    await auth?.ready;
+    if (!auth?.user) {
+        const next = location.pathname + location.search + location.hash;
+        location.replace("/?login=1&next=" + encodeURIComponent(next));
+        return;
+    }
+
+    const page = form.closest("main");
+    draftOwnerId = auth.user.id;
+    const forkId = new URLSearchParams(location.search).get("fork");
+    const draftType = forkId ? "fork:" + encodeURIComponent(forkId) : "new";
+    draftKey = DRAFT_KEY_PREFIX + encodeURIComponent(draftOwnerId) + ":" + draftType;
+    // Chốt lần tự lưu đang chờ trước khi rời trang, kể cả khi vừa nhập xong rồi đăng xuất.
+    window.addEventListener("pagehide", () => {
+        if (draftTimer !== null) saveDraft(false);
+        page.hidden = true;
+    });
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) location.reload();
+    });
+    auth.onChange(user => {
+        if (user?.id !== draftOwnerId) page.hidden = true;
+    });
+
     [servingsInput, prepTimeInput, cookTimeInput].forEach(bindStepper);
     renderTemplates();
     await Promise.all([loadCategories(), loadUnits(), loadNutritionData()]);
 
-    // Trang mở từ nút CẢI TIẾN: /pages/upload.html?fork=<id> -> không khôi phục bản nháp
-    const forkId = new URLSearchParams(window.location.search).get("fork");
+    if (forkId) {
+        try {
+            const recipe = await api.get("/recipes/" + encodeURIComponent(forkId), { history: 0 });
+            fillFormFromRecipe(recipe, "fork");
+        } catch (error) {
+            setStatus("Không tìm thấy công thức để cải tiến.", "error");
+        }
+    }
 
-    const draft = forkId ? null : loadDraft();
+    const draft = loadDraft();
     applyDraft(draft);
     if (draft && !isDraftEmpty(draft)) {
         draftClearBtn.hidden = false;
@@ -1027,15 +1073,9 @@ async function init() {
         console.error(error);
     }
 
-    if (forkId) {
-        try {
-            const recipe = await api.get("/recipes/" + encodeURIComponent(forkId), { history: 0 });
-            fillFormFromRecipe(recipe, "fork");
-        } catch (error) {
-            setStatus("Không tìm thấy công thức để cải tiến.", "error");
-        }
-    }
-
+    if (auth.user?.id !== draftOwnerId) return;
+    draftReady = true;
+    page.hidden = false;
     renderAllSteps();
     initScrollSpy();
 }

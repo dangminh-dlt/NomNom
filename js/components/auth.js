@@ -261,7 +261,7 @@
         if (next) {
             try {
                 const nextUrl = new URL(next, location.origin);
-                if (nextUrl.origin === location.origin) location.href = nextUrl.pathname + nextUrl.search + nextUrl.hash;
+                if (nextUrl.origin === location.origin) location.assign(nextUrl.href);
             } catch (e) { /* next không hợp lệ -> bỏ qua */ }
         }
     }
@@ -273,42 +273,63 @@
     function requireLogin() {
         if (currentUser) return Promise.resolve(currentUser);
         return new Promise((resolve, reject) => {
-            pending.push({ resolve, reject });
-            if (!open("login")) reject(new Error("Không mở được cửa sổ đăng nhập."));
+            if (open("login")) pending.push({ resolve, reject });
+            else reject(new Error("Không mở được cửa sổ đăng nhập."));
         });
     }
 
     /* Popup hỏi lại trước khi đăng xuất; tạo khi cần, dùng lại các lần sau. */
     let logoutDialog = null;
+    let logoutTrigger = null;
     function confirmLogout() {
-        if (!currentUser) return;
-        const trigger = document.activeElement;
+        if (!currentUser || logoutDialog?.open) return;
+        logoutTrigger = document.activeElement;
         if (!logoutDialog) {
             logoutDialog = document.createElement("dialog");
             logoutDialog.className = "site-auth site-auth--confirm";
             logoutDialog.setAttribute("aria-labelledby", "logoutConfirmTitle");
+            logoutDialog.setAttribute("aria-describedby", "logoutConfirmDescription");
             logoutDialog.innerHTML =
                 '<div class="site-auth__content">' +
                 '<h2 class="site-auth__title" id="logoutConfirmTitle">Đăng xuất?</h2>' +
-                '<p class="site-auth__confirm-text">Bạn có chắc muốn đăng xuất khỏi NomNom không?</p>' +
+                '<p class="site-auth__confirm-text" id="logoutConfirmDescription">Bạn sẽ cần đăng nhập lại để dùng các tính năng dành cho thành viên.</p>' +
+                '<p class="site-auth__confirm-error" role="alert" hidden></p>' +
                 '<div class="site-auth__confirm-actions">' +
                 '<button type="button" class="site-auth__cancel" data-logout-cancel>Ở lại</button>' +
-                '<button type="button" class="site-auth__submit" data-logout-confirm>Đăng xuất</button>' +
+                '<button type="button" class="site-auth__confirm-submit" data-logout-confirm>Đăng xuất</button>' +
                 '</div></div>';
             document.body.appendChild(logoutDialog);
-            logoutDialog.addEventListener("click", event => {
-                const button = event.target.closest("button");
-                if (event.target === logoutDialog || (button && button.hasAttribute("data-logout-cancel"))) {
+            const stay = logoutDialog.querySelector("[data-logout-cancel]");
+            const confirm = logoutDialog.querySelector("[data-logout-confirm]");
+            const errorMessage = logoutDialog.querySelector("[role=alert]");
+            stay.addEventListener("click", () => logoutDialog.close());
+            logoutDialog.addEventListener("keydown", event => {
+                if (event.key === "Escape") event.stopPropagation();
+            });
+            logoutDialog.addEventListener("cancel", event => {
+                if (confirm.disabled) event.preventDefault();
+            });
+            confirm.addEventListener("click", async () => {
+                stay.disabled = confirm.disabled = true;
+                confirm.textContent = "Đang đăng xuất…";
+                errorMessage.hidden = true;
+                try {
+                    await logout();
                     logoutDialog.close();
-                } else if (button && button.hasAttribute("data-logout-confirm")) {
-                    logoutDialog.close();
-                    logout();
+                } catch {
+                    errorMessage.textContent = "Chưa đăng xuất được. Hãy thử lại.";
+                    errorMessage.hidden = false;
+                } finally {
+                    stay.disabled = confirm.disabled = false;
+                    confirm.textContent = "Đăng xuất";
+                    if (logoutDialog.open) confirm.focus();
                 }
             });
             logoutDialog.addEventListener("close", () => {
                 unlockBackground();
-                const target = trigger && trigger.isConnected ? trigger : null;
-                if (target) target.focus({ preventScroll: true });
+                errorMessage.hidden = true;
+                if (logoutTrigger?.getClientRects().length) logoutTrigger.focus({ preventScroll: true });
+                else document.querySelector('[data-auth-action="login"]')?.focus({ preventScroll: true });
             });
         }
         lockBackground();
@@ -317,9 +338,11 @@
     }
 
     function logout() {
-        return http("POST", "/auth/logout", {}).catch(() => null).then(() => {
+        return http("POST", "/auth/logout", {}).then(() => {
             setUser(null);
-            if (/^\/pages\/account\//.test(location.pathname)) location.href = "/";
+            if (location.pathname === "/pages/upload.html" || /^\/pages\/account\//.test(location.pathname)) {
+                location.replace("/");
+            }
         });
     }
 
