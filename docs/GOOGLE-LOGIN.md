@@ -69,7 +69,7 @@ Người phụ trách đẩy code xem [bàn giao Google Login](BAN-GIAO-GOOGLE-L
 
 ### Giao diện nút Google
 
-- Nút chính thức dùng nền trắng, viền mảnh, bo tròn hai đầu, cụm chữ G và nội dung căn giữa, độ rộng theo biểu mẫu.
+- Nút chính thức dùng nền trắng, viền mảnh, dạng chữ nhật theo kiểu góc của ô nhập, cụm chữ G và nội dung căn giữa, độ rộng theo biểu mẫu.
 - Nhãn dùng `signin_with` / `signup_with` do Google dịch sẵn. Bản dịch tiếng Việt của `continue_with` dài hơn và làm nút bị tràn trên màn hình nhỏ.
 - Trạng thái tải và chờ xác thực có chữ G màu gốc, vòng chờ và nhãn trong cùng khung cao 44px để tránh nhảy bố cục. Không yêu cầu mật khẩu Google tại NomNom.
 - Chỉ thông báo lỗi dùng màu đỏ; trạng thái đang tải được trình đọc màn hình thông báo và không hiện thành một dòng lỗi.
