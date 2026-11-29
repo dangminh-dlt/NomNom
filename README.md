@@ -63,5 +63,5 @@ Nhóm: **11**
 - 💻 **Mã nguồn (GitHub, lịch sử đóng góp theo từng thành viên):** https://github.com/hcmuit-minhdang/NomNom
 - 🎨 **Thiết kế Figma:** https://www.figma.com/design/1XVDA0jnedoKuCL9rYodr7/IE104
 - 🗂️ **Quản lý công việc:** https://app.notion.com/p/IE104-NomNom-41c2218b6ea98086b85be6ce87b3a267
-- 🎬 **Video báo cáo và demo (YouTube, unlisted):** _(điền link)_
+- 🎬 **Video báo cáo và demo (YouTube, unlisted):**https://www.youtube.com/watch?v=xgjWWmRne1M
 
