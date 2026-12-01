@@ -6,17 +6,21 @@ const NONCE_COOKIE = "nomnom_google_nonce";
 const MAX_BODY = 16384;
 const client = new OAuth2Client();
 
+// Tạo chuỗi Set-Cookie chứa nonce. HttpOnly: JS trên trang không đọc được; SameSite=Strict: không gửi kèm từ trang khác;
+// Secure: chỉ gửi qua HTTPS. Path giới hạn cookie chỉ đi kèm đường dẫn /api/auth/google.
 function nonceCookie(value, req, maxAge) {
   const secure = req.headers["x-forwarded-proto"] === "https" || Boolean(req.socket?.encrypted);
   return `${NONCE_COOKIE}=${value}; Path=/api/auth/google; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
 
+// Lấy giá trị nonce từ header Cookie của yêu cầu.
 function readNonce(req) {
   const cookies = String(req.headers.cookie || "").split(";");
   const value = cookies.map(part => part.trim()).find(part => part.startsWith(NONCE_COOKIE + "="));
   return value ? value.slice(NONCE_COOKIE.length + 1) : "";
 }
 
+// Đọc thân yêu cầu JSON, tối đa 16 KB để tránh bị gửi dữ liệu quá lớn.
 async function readBody(req) {
   let value = req.body;
   if (value === undefined) {
@@ -37,6 +41,8 @@ async function readBody(req) {
   return value;
 }
 
+// Tạo hàm xử lý cho Vercel (serverless function). Tham số getClientId và verifier cho phép
+// bộ kiểm thử (tests/google-auth.test.cjs) thay bằng bản giả mà không cần gọi Google thật.
 function createHandler({ getClientId = () => process.env.GOOGLE_CLIENT_ID, verifier = client } = {}) {
   return async function googleAuth(req, res) {
     res.setHeader("Cache-Control", "no-store");
@@ -51,6 +57,7 @@ function createHandler({ getClientId = () => process.env.GOOGLE_CLIENT_ID, verif
     if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
       return send(503, { error: "Đăng nhập Google chưa sẵn sàng. Bạn có thể đăng nhập bằng email." });
     }
+    // GET: cấp nonce ngẫu nhiên 32 byte, lưu vào cookie 10 phút và trả về cùng clientId cho trình duyệt.
     if (req.method === "GET") {
       const nonce = randomBytes(32).toString("base64url");
       res.setHeader("Set-Cookie", nonceCookie(nonce, req, 600));
@@ -74,6 +81,7 @@ function createHandler({ getClientId = () => process.env.GOOGLE_CLIENT_ID, verif
     if (typeof body.credential !== "string" || !body.credential || body.credential.length > 12000) {
       return send(400, { error: "Thiếu thông tin xác thực Google." });
     }
+    // POST: nonce trong cookie phải khớp nonce nằm trong ID Token, để chống dùng lại token cũ (replay).
     const nonce = readNonce(req);
     if (!/^[\w-]{43}$/.test(nonce)) {
       return send(401, { error: "Lượt đăng nhập đã hết hạn. Hãy thử lại." });
@@ -85,8 +93,10 @@ function createHandler({ getClientId = () => process.env.GOOGLE_CLIENT_ID, verif
       const tokenNonce = Buffer.from(String(profile?.nonce || ""));
       const expectedNonce = Buffer.from(nonce);
       if (tokenNonce.length !== expectedNonce.length || !timingSafeEqual(tokenNonce, expectedNonce)) throw new Error("nonce");
+      // Chỉ nhận tài khoản Google đã xác minh email (email_verified) và có email đúng dạng.
       if (!/^[\w-]{1,255}$/.test(profile.sub || "") || profile.email_verified !== true ||
           typeof profile.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) throw new Error("profile");
+      // Đăng nhập thành công: xoá cookie nonce (Max-Age=0) và chỉ trả về sub, email, tên. Không trả lại token.
       res.setHeader("Set-Cookie", nonceCookie("", req, 0));
       return send(200, { profile: { sub: profile.sub, email: profile.email.toLowerCase(), name: String(profile.name || "").slice(0, 100) } });
     } catch (_) {

@@ -4,6 +4,7 @@
 (function () {
   "use strict";
 
+  // Một file dùng cho hai trang; body có data-page="fridge" hoặc data-page="fridge-results" để biết đang ở trang nào.
   const page = document.body.dataset.page;
   const RESULTS_URL = "/pages/fridge-results.html";
   const form = document.querySelector(".filter-sidebar form");
@@ -15,6 +16,7 @@
     return node;
   }
 
+  // Gom các ô nguyên liệu đã tick thành mã "nhom:id" (ví dụ dam:thit-bo), cộng thêm nguyên liệu tự nhập ở mục "Khác".
   function selectedTokens() {
     const out = [];
     document.querySelectorAll(".filter-sidebar input[type=checkbox]:checked:not([data-tag-filter])").forEach(function (box) {
@@ -43,6 +45,7 @@
     labels[box.name + ":" + box.value] = box.parentNode.textContent.trim();
     if (!labels[box.value]) labels[box.value] = box.parentNode.textContent.trim();
   });
+  // Đổi mã nguyên liệu thành tên để hiện cho người dùng (dam:thit-bo thành "Thịt bò").
   function labelOf(item) {
     if (item && typeof item === "object") return item.name || item.label || labels[item.id] || String(item.id || "");
     return labels[item] || String(item);
@@ -69,6 +72,8 @@
   }
 
   // Thêm một nguyên liệu vào thẻ của nhóm; trả về false nếu trống hoặc đã có
+  // Bỏ dấu "," và ":" trong tên tự nhập vì hai ký tự này dùng để tách mã trên URL.
+  // Tên trùng với nguyên liệu có sẵn thì lấy đúng cách viết trong danh mục.
   function addOther(block, rawName) {
     let name = String(rawName || "").replace(/[,:]/g, " ").replace(/\s+/g, " ").trim();
     if (!name) return false;
@@ -116,6 +121,7 @@
       closeMenu();
       input.focus();
     }
+    // Gợi ý khi gõ: so khớp không dấu, tên bắt đầu bằng chữ đã gõ xếp trước, tối đa 6 gợi ý.
     function openMenu() {
       const query = plain(input.value);
       menu.textContent = "";
@@ -138,6 +144,7 @@
     input.addEventListener("input", openMenu);
     input.addEventListener("focus", openMenu);
     input.addEventListener("blur", closeMenu);
+    // Điều khiển bằng bàn phím: mũi tên lên/xuống để di chuyển (quay vòng nhờ phép chia lấy dư %), Esc đóng gợi ý.
     input.addEventListener("keydown", function (e) {
       const count = menu.hidden ? 0 : menu.querySelectorAll("li").length;
       if (e.key === "ArrowDown" && count) { e.preventDefault(); highlight((active + 1) % count); }
@@ -166,6 +173,7 @@
 
   // Chọn nguyên liệu -> sang trang kết quả với đúng các token "nhom:id".
   if (form) {
+    // Gửi form chọn nguyên liệu: không gọi dữ liệu ở đây mà chuyển sang trang kết quả với lựa chọn nằm trên URL.
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       // Chữ đang gõ dở trong ô "Khác" cũng được tính
@@ -185,6 +193,7 @@
     });
   }
 
+  // Dựng thẻ món bằng createElement (không dùng innerHTML). extra là các dòng thêm: nhãn Đủ/Chưa đủ, Bạn có, Còn thiếu.
   function foodCard(recipe, extra) {
     const href = NomNom.recipeUrl(recipe.id);
     const card = createElement("article", "food-card");
@@ -249,6 +258,7 @@
   }
 
   // Vẽ các thẻ của trang hiện tại và thanh phân trang
+  // Mỗi trang 9 thẻ. Nhãn "Đủ nguyên liệu" khi store.js trả status "du"; điểm khớp score (0 đến 1) đổi ra phần trăm.
   function renderPage() {
     const list = document.getElementById("result-list");
     const pager = document.getElementById("pagination");
@@ -267,6 +277,8 @@
     if (pager) pager.innerHTML = NomNom.pagerHtml(pageNumber, pages, pageUrl);
   }
 
+  // Gọi /fridge một lần (tối đa 100 món). store.js chấm điểm: lấy tối đa 8 nguyên liệu chính của món,
+  // chia thành "Bạn có" và "Còn thiếu", score = số khớp / tổng; rồi xếp theo score, số khớp, điểm đánh giá.
   function loadResults(tokens, keyword, tags) {
     const list = document.getElementById("result-list");
     const summary = document.getElementById("result-summary");
@@ -322,6 +334,7 @@
 
   if (page === "fridge-results") {
     const params = new URLSearchParams(window.location.search);
+    // Trang kết quả: đọc lựa chọn từ URL, tick lại đúng các ô ở thanh bên rồi tải kết quả.
     const tokens = (params.get("ingredients") || "").split(",").map(function (part) { return part.trim(); }).filter(Boolean);
     const keyword = (params.get("keyword") || "").trim();
     const tagSel = {};

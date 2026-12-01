@@ -16,6 +16,7 @@
   let categories = [];
   let reqId = 0;
 
+  // Đọc trạng thái trang từ URL: danh mục, từ khóa, sắp xếp, số trang và các ô lọc của 7 nhóm.
   function readState() {
     const searchParams = new URLSearchParams(location.search);
     const state = {
@@ -29,6 +30,7 @@
     });
     return state;
   }
+  // Dựng URL từ trạng thái; sort=rating là mặc định nên không ghi lên URL.
   function urlFor(state) {
     const out = [];
     ["category", "q"].forEach(function (k) { if (state[k]) out.push(k + "=" + encodeURIComponent(state[k])); });
@@ -42,6 +44,7 @@
     if (!out.length) out.push("sort=rating");
     return "/pages/category.html?" + out.join("&");
   }
+  // Đổi URL không tải lại trang (pushState hoặc replaceState) rồi vẽ lại.
   function navigateTo(state, replace) {
     const url = urlFor(state);
     if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
@@ -62,12 +65,14 @@
     });
   }
 
+  // Mở hoặc đóng một nhóm lọc và cập nhật aria-expanded cho nút của nhóm.
   function setOpen(acc, open) {
     acc.classList.toggle("is-open", open);
     const btn = acc.querySelector(".filter-group__trigger");
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
+  // Đồng bộ ô sắp xếp, các ô lọc, tiêu đề trang và tiêu đề tab với trạng thái trên URL.
   function syncControls(state) {
     sortSel.value = state.sort;
     if (sortSel.value !== state.sort) sortSel.value = "rating";
@@ -77,6 +82,7 @@
     document.title = (cat ? cat.name : "Danh mục món ăn") + " | NomNom";
   }
 
+  // Hiện thông báo dưới lưới (không có kết quả hoặc lỗi), có thể kèm nút Thử lại.
   function showMessage(text, retry) {
     msg.hidden = false;
     msg.textContent = text;
@@ -107,6 +113,7 @@
   const pickerBox = document.getElementById("category-picker");
   const layoutBox = document.querySelector(".category-page-layout");
   let pickerLoaded = false;
+  // Chỉ tải ảnh đại diện danh mục một lần (pickerLoaded); những lần sau chỉ hiện lại lưới đã vẽ.
   function showPicker() {
     layoutBox.hidden = true;
     pickerBox.hidden = false;
@@ -128,12 +135,14 @@
     });
   }
 
+  // Vẽ lại danh sách theo URL: không có tham số thì hiện lưới chọn danh mục, có thì gọi /recipes với các bộ lọc.
   function render() {
     if (!location.search) { showPicker(); return; }
     pickerBox.hidden = true;
     layoutBox.hidden = false;
     const state = readState();
     syncControls(state);
+    // Đánh số yêu cầu để bỏ qua kết quả về muộn của yêu cầu cũ.
     const requestId = ++reqId;
     msg.hidden = true;
     grid.setAttribute("aria-busy", "true");
@@ -164,6 +173,7 @@
     });
   }
 
+  // Đổi một phần trạng thái và quay về trang 1.
   function update(patch) {
     const state = Object.assign(readState(), { page: 1 }, patch);
     navigateTo(state);
@@ -180,6 +190,7 @@
     update(filterParams);
   });
   sortSel.addEventListener("change", function () { update({ sort: sortSel.value }); });
+  // "Bỏ chọn tất cả": xoá mọi ô lọc nhưng vẫn giữ danh mục đang xem.
   document.getElementById("filter-reset").addEventListener("click", function (e) {
     e.preventDefault();
     const cleared = { category: readState().category, q: "", sort: "rating", page: 1 };
@@ -195,6 +206,7 @@
   });
   window.addEventListener("popstate", render);
 
+  // Tải danh sách danh mục trước (cần tên danh mục cho tiêu đề), xong mới vẽ trang lần đầu.
   NomNom.data.get("/categories").then(function (response) { categories = response.items || []; }, function () { categories = []; })
     .then(render);
 })();

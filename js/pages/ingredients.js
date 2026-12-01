@@ -12,18 +12,21 @@
   let selected = [];
   let reqId = 0;
 
+  // Tạo phần tử kèm class và chữ. Dùng textContent nên chữ không bị hiểu thành HTML (an toàn hơn innerHTML).
   function createElement(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (text != null) node.textContent = text;
     return node;
   }
+  // Chuẩn hoá để tìm không dấu: tách dấu (NFD), xoá dấu, đ thành d, chữ thường. "Thịt Bò" thành "thit bo".
   function norm(text) {
     return String(text == null ? "" : text).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
   }
   function byId(ingredientId) {
     return all.filter(function (i) { return i.id === ingredientId; })[0];
   }
+  // Chọn class màu cho tên cửa hàng (mỗi chuỗi cửa hàng một màu) dựa trên tên đã bỏ dấu.
   function storeClass(name) {
     const normalizedName = norm(name);
     if (normalizedName.indexOf("bach hoa") !== -1) return "store-bach-hoa-xanh";
@@ -34,14 +37,17 @@
     if (normalizedName.indexOf("circle") !== -1) return "store-circle-k";
     return "";
   }
+  // Chỉ nhận link bắt đầu bằng http:// hoặc https://, chặn kiểu javascript:... trong dữ liệu.
   function safeUrl(url) {
     return /^https?:\/\//i.test(String(url || "")) ? url : "";
   }
+  // Lấy giá trị của khoá đầu tiên có dữ liệu, vì dữ liệu giá có thể dùng tên trường khác nhau (price, url, link...).
   function pick(record, keys) {
     for (let i = 0; i < keys.length; i++) if (record[keys[i]] != null && record[keys[i]] !== "") return record[keys[i]];
     return null;
   }
 
+  // Ghi nguyên liệu đang chọn lên URL (?names=...) bằng replaceState, không thêm mục vào lịch sử.
   function writeUrl() {
     const pageUrl = "/pages/ingredients.html" + (selected.length ? "?names=" + selected.map(encodeURIComponent).join(",") : "");
     history.replaceState(null, "", pageUrl);
@@ -59,6 +65,7 @@
     btn.disabled = !selected.length;
   }
 
+  // Vẽ lại danh sách nút nguyên liệu: lọc theo ô tìm (tên hoặc tên gọi khác), nguyên liệu đã chọn luôn hiện.
   function renderChips() {
     const query = norm(input.value);
     chipsBox.textContent = "";
@@ -103,6 +110,8 @@
     }
   }
 
+  // Dựng thẻ giá của một cửa hàng: tên cửa hàng, ảnh, giá, giá cũ và % giảm, nút MUA NGAY.
+  // Không có % giảm trong dữ liệu thì tự tính: (1 - giá mới / giá cũ) x 100.
   function storeCard(store, unitFallback) {
     const storeName = pick(store, ["store", "storeName", "shop"]) || "Cửa hàng";
     const title = pick(store, ["product", "productName", "title", "label", "item"]) || "";
@@ -152,6 +161,7 @@
     return card;
   }
 
+  // Một khối cho một nguyên liệu: tiêu đề và các thẻ cửa hàng xếp từ rẻ đến đắt (thiếu giá thì xếp cuối).
   function section(item) {
     const sec = createElement("section", "comparison-section");
     const titleBox = createElement("div", "title comparison-title");
@@ -168,6 +178,7 @@
     return sec;
   }
 
+  // Gọi /ingredients/compare cho nguyên liệu đang chọn rồi vẽ kết quả. reqId để bỏ kết quả của lần bấm cũ về muộn.
   function compare() {
     writeUrl();
     const requestId = ++reqId;
@@ -215,6 +226,7 @@
     renderChips();
   });
 
+  // Khởi động: tải danh sách nguyên liệu, chọn sẵn theo ?names= trên URL (mặc định Thịt heo) rồi so sánh ngay.
   NomNom.data.get("/ingredients").then(function (data) {
     all = data.items || [];
     const want = (new URLSearchParams(location.search).get("names") || "").split(",").map(function (part) { return part.trim(); }).filter(Boolean);

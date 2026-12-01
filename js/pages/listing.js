@@ -4,6 +4,7 @@
   const NomNom = (window.NomNom = window.NomNom || {});
   const esc = function (text) { return NomNom.esc(text); };
 
+  // Gọi từ onerror của thẻ img: ảnh hỏng thì thay bằng ảnh mặc định. onerror = null để không lặp vô hạn nếu ảnh mặc định cũng lỗi.
   NomNom.fallbackImg = function (img) {
     img.onerror = null;
     img.src = "/images/food.png";
@@ -35,6 +36,7 @@
       '</a>';
   };
 
+  // Thẻ giữ chỗ (khung xám) hiện trong lúc chờ dữ liệu, để bố cục không nhảy khi kết quả về.
   NomNom.skeletonHtml = function (count, cls) {
     let out = "";
     for (let i = 0; i < count; i++) {
@@ -55,6 +57,7 @@
     function disabled(label) {
       return '<span class="pagination__link is-disabled" aria-disabled="true">' + label + '</span>';
     }
+    // Hiện trang 1, 2, hai trang quanh trang hiện tại và hai trang cuối; chỗ bị bỏ qua chèn dấu "...".
     out.push(page > 1 ? link(page - 1, "◀ Trang trước", false, "Trang trước") : disabled("◀ Trang trước"));
     const show = {};
     [1, 2, page - 1, page, page + 1, pages - 1, pages].forEach(function (pageNumber) { if (pageNumber >= 1 && pageNumber <= pages) show[pageNumber] = true; });
@@ -68,6 +71,7 @@
     return out.join("");
   };
 
+  // Lấy câu báo lỗi để hiện cho người dùng; không có thì dùng câu mặc định.
   NomNom.errorText = function (e) {
     return (e && e.message) || "Không tải được dữ liệu. Vui lòng thử lại.";
   };

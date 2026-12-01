@@ -7,6 +7,8 @@
 (function () {
 'use strict';
 const origFetch = window.fetch.bind(window); // đọc dữ liệu tĩnh và gọi máy chủ xác minh Google
+// KEY: khoá localStorage chứa mọi thay đổi của người dùng. SID_KEY: mã phiên đăng nhập hiện tại.
+// COLLECTIONS: các bảng dữ liệu người dùng được lưu lại (người dùng, phiên, món đã lưu, đánh giá...).
 const KEY = 'nomnom:state:v2', SID_KEY = 'nomnom:sid';
 const COLLECTIONS = ['users', 'sessions', 'saved', 'reviews', 'history', 'contacts', 'uploads'];
 const FILES = {"ingredients.json":"[\r\n  {\r\n    \"id\": \"gao-tam\",\r\n    \"name\": \"Gạo tấm\",\r\n    \"aliases\": [\"gạo\", \"tấm\", \"gao tam\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"thit-heo\",\r\n    \"name\": \"Thịt heo\",\r\n    \"aliases\": [\"sườn\", \"cốt lết\", \"ba rọi\", \"thit heo\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"nuoc-cot-dua\",\r\n    \"name\": \"Nước cốt dừa\",\r\n    \"aliases\": [\"cốt dừa\", \"nuoc cot dua\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"nuoc-cot-chanh\",\r\n    \"name\": \"Nước cốt chanh\",\r\n    \"aliases\": [\"chanh\", \"nuoc cot chanh\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"la-dua\",\r\n    \"name\": \"Lá dứa\",\r\n    \"aliases\": [\"la dua\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"trung-vit\",\r\n    \"name\": \"Trứng vịt\",\r\n    \"aliases\": [\"trứng\", \"trung vit\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"quả\", \"trái\"],\r\n    \"defaultUnit\": \"quả\"\r\n  },\r\n  {\r\n    \"id\": \"toi-bam\",\r\n    \"name\": \"Tỏi băm\",\r\n    \"aliases\": [\"tỏi\", \"toi bam\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"hanh-tim\",\r\n    \"name\": \"Hành tím\",\r\n    \"aliases\": [\"hành\", \"hanh tim\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"củ\"],\r\n    \"defaultUnit\": \"củ\"\r\n  },\r\n  {\r\n    \"id\": \"hanh-la\",\r\n    \"name\": \"Hành lá\",\r\n    \"aliases\": [\"hanh la\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"bó\", \"nhánh\"],\r\n    \"defaultUnit\": \"bó\"\r\n  },\r\n  {\r\n    \"id\": \"dua-chua\",\r\n    \"name\": \"Dưa chua\",\r\n    \"aliases\": [\"đồ chua\", \"dua chua\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"món\"],\r\n    \"defaultUnit\": \"món\"\r\n  },\r\n  {\r\n    \"id\": \"hoa-hoi\",\r\n    \"name\": \"Hoa hồi\",\r\n    \"aliases\": [\"hồi\", \"hoa hoi\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"nhánh\"],\r\n    \"defaultUnit\": \"nhánh\"\r\n  },\r\n  {\r\n    \"id\": \"dau-hao\",\r\n    \"name\": \"Dầu hào\",\r\n    \"aliases\": [\"dau hao\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"dau-an\",\r\n    \"name\": \"Dầu ăn\",\r\n    \"aliases\": [\"dau an\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"muoi\",\r\n    \"name\": \"Muối\",\r\n    \"aliases\": [\"muoi\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"nuoc-mam\",\r\n    \"name\": \"Nước mắm\",\r\n    \"aliases\": [\"mắm\", \"nuoc mam\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"nuoc-tuong\",\r\n    \"name\": \"Nước tương\",\r\n    \"aliases\": [\"tương\", \"nuoc tuong\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"bot-ngot\",\r\n    \"name\": \"Bột ngọt\",\r\n    \"aliases\": [\"mì chính\", \"bot ngot\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"duong-cat\",\r\n    \"name\": \"Đường cát\",\r\n    \"aliases\": [\"đường\", \"duong cat\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"mat-ong\",\r\n    \"name\": \"Mật ong\",\r\n    \"aliases\": [\"mat ong\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"ngu-vi-huong\",\r\n    \"name\": \"Ngũ vị hương\",\r\n    \"aliases\": [\"ngu vi huong\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"nuoc-dua\",\r\n    \"name\": \"Nước dừa\",\r\n    \"aliases\": [\"nuoc dua\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"ot\",\r\n    \"name\": \"Ớt\",\r\n    \"aliases\": [\"ớt\", \"ot\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"trái\", \"quả\"],\r\n    \"defaultUnit\": \"trái\"\r\n  },\r\n  {\r\n    \"id\": \"banh-mi\",\r\n    \"name\": \"Bánh mì\",\r\n    \"aliases\": [\"bánh mì\", \"banh mi\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"ổ\"],\r\n    \"defaultUnit\": \"ổ\"\r\n  },\r\n  {\r\n    \"id\": \"dua-leo\",\r\n    \"name\": \"Dưa leo\",\r\n    \"aliases\": [\"dưa chuột\", \"dua leo\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"quả\", \"trái\"],\r\n    \"defaultUnit\": \"quả\"\r\n  },\r\n  {\r\n    \"id\": \"rau-thom\",\r\n    \"name\": \"Rau thơm\",\r\n    \"aliases\": [\"ngò\", \"rau mùi\", \"rau thom\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"pa-te\",\r\n    \"name\": \"Pa-tê\",\r\n    \"aliases\": [\"pate\", \"pa te\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"tuong-ot\",\r\n    \"name\": \"Tương ớt\",\r\n    \"aliases\": [\"tuong ot\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"bun-tuoi\",\r\n    \"name\": \"Bún tươi\",\r\n    \"aliases\": [\"bún\", \"bun tuoi\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"banh-pho\",\r\n    \"name\": \"Bánh phở\",\r\n    \"aliases\": [\"phở\", \"banh pho\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"thit-bo\",\r\n    \"name\": \"Thịt bò\",\r\n    \"aliases\": [\"bò\", \"thit bo\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"thit-ga\",\r\n    \"name\": \"Thịt gà\",\r\n    \"aliases\": [\"gà\", \"thit ga\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"xuong-ong\",\r\n    \"name\": \"Xương ống\",\r\n    \"aliases\": [\"xương\", \"xuong ong\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"tom-kho\",\r\n    \"name\": \"Tôm khô\",\r\n    \"aliases\": [\"tom kho\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"tom-tuoi\",\r\n    \"name\": \"Tôm tươi\",\r\n    \"aliases\": [\"tôm\", \"tom tuoi\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"ca-chua\",\r\n    \"name\": \"Cà chua\",\r\n    \"aliases\": [\"ca chua\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"quả\", \"trái\"],\r\n    \"defaultUnit\": \"quả\"\r\n  },\r\n  {\r\n    \"id\": \"sa\",\r\n    \"name\": \"Sả\",\r\n    \"aliases\": [\"sả cây\", \"sa\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"nhánh\"],\r\n    \"defaultUnit\": \"nhánh\"\r\n  },\r\n  {\r\n    \"id\": \"gung\",\r\n    \"name\": \"Gừng\",\r\n    \"aliases\": [\"gung\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"củ\"],\r\n    \"defaultUnit\": \"củ\"\r\n  },\r\n  {\r\n    \"id\": \"rieng\",\r\n    \"name\": \"Riềng\",\r\n    \"aliases\": [\"củ riềng\", \"rieng\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"củ\"],\r\n    \"defaultUnit\": \"củ\"\r\n  },\r\n  {\r\n    \"id\": \"mam-tom\",\r\n    \"name\": \"Mắm tôm\",\r\n    \"aliases\": [\"mam tom\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"que\",\r\n    \"name\": \"Quế\",\r\n    \"aliases\": [\"quế thanh\", \"que\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"nhánh\"],\r\n    \"defaultUnit\": \"nhánh\"\r\n  },\r\n  {\r\n    \"id\": \"thao-qua\",\r\n    \"name\": \"Thảo quả\",\r\n    \"aliases\": [\"thao qua\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"quả\", \"trái\"],\r\n    \"defaultUnit\": \"quả\"\r\n  },\r\n  {\r\n    \"id\": \"tieu\",\r\n    \"name\": \"Tiêu\",\r\n    \"aliases\": [\"hạt tiêu\", \"tiêu sọ\", \"tieu\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"chanh\",\r\n    \"name\": \"Chanh\",\r\n    \"aliases\": [\"chanh tươi\", \"chanh\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"quả\", \"trái\"],\r\n    \"defaultUnit\": \"quả\"\r\n  },\r\n  {\r\n    \"id\": \"nam-rom\",\r\n    \"name\": \"Nấm rơm\",\r\n    \"aliases\": [\"nam rom\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"nam-huong\",\r\n    \"name\": \"Nấm hương\",\r\n    \"aliases\": [\"nấm đông cô\", \"nam huong\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"hanh-tay\",\r\n    \"name\": \"Hành tây\",\r\n    \"aliases\": [\"hanh tay\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"củ\"],\r\n    \"defaultUnit\": \"củ\"\r\n  },\r\n  {\r\n    \"id\": \"khoai-tay\",\r\n    \"name\": \"Khoai tây\",\r\n    \"aliases\": [\"khoai tay\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"củ\"],\r\n    \"defaultUnit\": \"củ\"\r\n  },\r\n  {\r\n    \"id\": \"ca-rot\",\r\n    \"name\": \"Cà rốt\",\r\n    \"aliases\": [\"ca rot\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"củ\"],\r\n    \"defaultUnit\": \"củ\"\r\n  },\r\n  {\r\n    \"id\": \"dau-hu\",\r\n    \"name\": \"Đậu hũ\",\r\n    \"aliases\": [\"đậu phụ\", \"dau hu\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"nuoc-dung\",\r\n    \"name\": \"Nước dùng\",\r\n    \"aliases\": [\"nước lèo\", \"nuoc dung\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"ruou-trang\",\r\n    \"name\": \"Rượu trắng\",\r\n    \"aliases\": [\"rượu\", \"ruou trang\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"hat-nem\",\r\n    \"name\": \"Hạt nêm\",\r\n    \"aliases\": [\"bột nêm\", \"hat nem\"],\r\n    \"dimension\": \"mass\",\r\n    \"defaultUnit\": \"g\"\r\n  },\r\n  {\r\n    \"id\": \"rau-muong\",\r\n    \"name\": \"Rau muống\",\r\n    \"aliases\": [\"rau muong\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"bó\"],\r\n    \"defaultUnit\": \"bó\"\r\n  },\r\n  {\r\n    \"id\": \"ca-tim\",\r\n    \"name\": \"Cà tím\",\r\n    \"aliases\": [\"ca tim\"],\r\n    \"dimension\": \"count\",\r\n    \"units\": [\"quả\", \"trái\"],\r\n    \"defaultUnit\": \"quả\"\r\n  },\r\n  {\r\n    \"id\": \"sua-dac\",\r\n    \"name\": \"Sữa đặc\",\r\n    \"aliases\": [\"sua dac\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"giam\",\r\n    \"name\": \"Giấm\",\r\n    \"aliases\": [\"dấm\", \"giam\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  },\r\n  {\r\n    \"id\": \"tuong-den\",\r\n    \"name\": \"Tương đen\",\r\n    \"aliases\": [\"tương ăn phở\", \"tuong den\"],\r\n    \"dimension\": \"volume\",\r\n    \"defaultUnit\": \"ml\"\r\n  }\r\n]\r\n","units.json":"{\r\n  \"g\": { \"label\": \"g\", \"dimension\": \"mass\", \"toBase\": 1, \"compact\": true },\r\n  \"kg\": { \"label\": \"kg\", \"dimension\": \"mass\", \"toBase\": 1000, \"compact\": true },\r\n  \"ml\": { \"label\": \"ml\", \"dimension\": \"volume\", \"toBase\": 1, \"compact\": true },\r\n  \"lít\": { \"label\": \"lít\", \"dimension\": \"volume\", \"toBase\": 1000, \"compact\": true },\r\n  \"muỗng cà phê\": { \"label\": \"muỗng cà phê\", \"dimension\": \"volume\", \"toBase\": 5 },\r\n  \"muỗng canh\": { \"label\": \"muỗng canh\", \"dimension\": \"volume\", \"toBase\": 15 },\r\n  \"quả\": { \"label\": \"quả\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"trái\": { \"label\": \"trái\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"củ\": { \"label\": \"củ\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"nhánh\": { \"label\": \"nhánh\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"tép\": { \"label\": \"tép\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"bó\": { \"label\": \"bó\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"món\": { \"label\": \"món\", \"dimension\": \"count\", \"toBase\": 1 },\r\n  \"ổ\": { \"label\": \"ổ\", \"dimension\": \"count\", \"toBase\": 1 }\r\n}\r\n"};
@@ -46,6 +48,8 @@ function shrinkImage(dataUrl) {
 }
 
 /* ---- trình nạp module kiểu CommonJS ---- */
+// Trình nạp module nhỏ kiểu CommonJS của Node: def(tên, hàm) đăng ký module, load(tên) chạy module một lần
+// rồi nhớ kết quả trong cache. Nhờ vậy phần code viết cho máy chủ trước đây chạy được trong trình duyệt.
 const defs = {}, cache = {};
 function def(name, factory) { defs[name] = factory; }
 function resolve(from, req) {
@@ -67,6 +71,7 @@ function load(name) {
 def("lib/text", function (module, exports, require, __dirname) {
 'use strict';
 // Chuẩn hóa tiếng Việt: bỏ dấu, đ -> d, hạ chữ thường.
+// Ví dụ: norm("  Thịt  Bò ") trả về "thit bo".
 function norm(text) {
   return String(text == null ? '' : text)
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -76,6 +81,7 @@ function norm(text) {
 function slugify(text) {
   return norm(text).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
+// Băm chuỗi thành số cố định (cùng chuỗi luôn ra cùng số). Dùng để sinh giá mô phỏng ổn định cho mỗi cặp nguyên liệu, cửa hàng.
 function hash32(str) { // FNV-1a, deterministic
   let hash = 0x811c9dc5;
   const text = String(str);
@@ -99,6 +105,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function str(value) { return typeof value === 'string' ? value.trim() : ''; }
 
+// Các hàm check* kiểm tra lại dữ liệu ở lớp dữ liệu, ném HttpError 400 kèm tên ô (field) khi sai.
 function checkUsername(value) {
   const username = str(value);
   if (!USERNAME_RE.test(username)) throw new HttpError(400, 'Tên đăng nhập gồm 3–24 ký tự: chữ cái, số, dấu chấm hoặc gạch dưới', 'username');
@@ -131,6 +138,7 @@ function numParam(query, name) {
 function paging(query) {
   return { page: intParam(query, 'page', 1, 1, 100000), limit: intParam(query, 'limit', 12, 1, 50) };
 }
+// Cắt danh sách theo trang: trả về phần tử của trang, tổng số phần tử, số trang hiện tại và tổng số trang.
 function paginate(list, query) {
   const { page, limit } = paging(query);
   const total = list.length;
@@ -149,6 +157,7 @@ const { catalog, nameOf } = require('./catalog');
 
 const INTERNAL = new Set(['authorId', 'main', 'seedRating', 'seedCount', 'legacyId', 'passwordHash']);
 
+// Thông tin người dùng được phép gửi ra giao diện: không bao giờ kèm passwordHash.
 function publicUser(user) {
   return user ? { id: user.id, username: user.username, email: user.email, avatar: user.avatar || null, cover: user.cover || null, createdAt: user.createdAt, authProvider: user.googleSub ? 'google' : 'password' } : null;
 }
@@ -177,6 +186,7 @@ function makeCtx(database, user) {
   return { db: database, user, stats, users, recipes, savedSet };
 }
 
+// Ví dụ: món mẫu 4,5 sao với 10 lượt, thêm một đánh giá 5 sao: (4,5 x 10 + 5) / 11 = 4,55, làm tròn 4,5.
 function ratingOf(context, rec) {
   // Trung bình gộp: (điểm mẫu * lượt mẫu + tổng sao review mới) / (lượt mẫu + số review mới)
   const stat = context.stats.get(rec.id) || { sum: 0, count: 0 };
@@ -190,6 +200,7 @@ function authorOf(context, rec) {
   const author = rec.authorId && context.users.get(rec.authorId);
   return author ? { id: author.id, username: author.username, avatar: author.avatar || null } : null;
 }
+// Dữ liệu rút gọn cho thẻ món ở các trang danh sách (không gửi nguyên liệu, các bước để nhẹ hơn).
 function cardOf(context, rec) {
   const rating = ratingOf(context, rec);
   const card = {
@@ -204,6 +215,7 @@ const searchCache = new WeakMap();
 // Chữ thường giữ nguyên dấu (dạng NFC) để so khớp khi người dùng gõ từ khóa có dấu
 function lowerVi(text) { return String(text == null ? '' : text).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(); }
 // Trả về { plain: bản bỏ dấu, accent: bản có dấu } của tên món + danh mục + nhãn + nguyên liệu
+// Chuỗi để tìm kiếm của một món (tên, danh mục, nhãn, nguyên liệu...) ở hai dạng: giữ dấu (accent) và bỏ dấu (plain).
 function searchTexts(rec) {
   let texts = searchCache.get(rec);
   if (!texts || texts.name !== rec.name) {
@@ -435,6 +447,7 @@ function load() {
 const catalog = load();
 
 // Đưa một chuỗi (id, tên, "nhom:id") về id nguyên liệu chuẩn.
+// Đổi mã từ URL (ví dụ "dam:thit-bo" hoặc tên tự nhập "thịt bò") về id chuẩn trong danh mục nguyên liệu.
 function canonId(token) {
   let cleaned = String(token || '').trim();
   if (cleaned.indexOf(':') > 0) cleaned = cleaned.slice(cleaned.indexOf(':') + 1);
@@ -519,6 +532,7 @@ function cleanNutrition(nutrition) {
   return out;
 }
 
+// Kiểm tra và làm sạch dữ liệu công thức người dùng gửi lên (độ dài, số, ảnh) trước khi lưu.
 function buildRecipe(b, userId, database) {
   const name = cleanStr(b.name || b.title, 120, 'name', true);
   if (name.length < 3) throw new HttpError(400, 'Tên món cần ít nhất 3 ký tự', 'name');
@@ -601,6 +615,7 @@ module.exports = function (app) {
   }
   app.writeLimit = writeLimit;
 
+  // GET /recipes: lọc theo danh mục, nhãn, thời gian, giá và từ khóa; xếp theo độ liên quan hoặc sort; phân trang.
   appRouter.get('/api/recipes', (ctx) => {
     const query = ctx.query;
     const context = modelLib.makeCtx(ctx.db, ctx.user);
@@ -625,6 +640,8 @@ module.exports = function (app) {
         const have = new Set((rec.tags || []).map((tag) => norm(tag)));
         for (const group of groups) if (!group.some((tag) => have.has(tag))) return false;
       }
+      // Lưu ý: bộ lọc "Dưới 30 phút" gửi maxTime=30, điều kiện này vẫn giữ món đúng 30 phút.
+      // Muốn đúng nghĩa "dưới" thì đổi thành rec.time >= maxTime (tương tự cho giá ở dòng sau).
       if (maxTime !== null && rec.time > maxTime) return false;
       if (maxPrice !== null && rec.price > maxPrice) return false;
       if (terms.length) {
@@ -664,6 +681,7 @@ module.exports = function (app) {
 
   appRouter.get('/api/categories', (ctx) => ({ items: modelLib.categoriesOf(ctx.db) }));
 
+  // GET /recipes/:id: chi tiết một món. Người đã đăng nhập mở món thì ghi vào Lịch sử xem, trừ khi gửi history=0.
   appRouter.get('/api/recipes/:id', (ctx) => {
     const context = modelLib.makeCtx(ctx.db, ctx.user);
     const rec = context.recipes.get(ctx.params.id);
@@ -750,6 +768,7 @@ module.exports = function (app) {
     return { ok: true };
   });
 
+  // POST /uploads: nhận ảnh dạng data URL, thu nhỏ thêm (shrinkImage) để vừa dung lượng localStorage.
   appRouter.post('/api/uploads', async (ctx) => {
     const upUser = ctx.requireUser();
     writeLimit(ctx);
@@ -800,6 +819,7 @@ function purgeUser(database, uid) {
 module.exports = function (app) {
   const appRouter = app.router;
 
+  // Đăng ký: kiểm tra tên, email, mật khẩu, không cho trùng; băm mật khẩu (PBKDF2) rồi tạo phiên đăng nhập luôn.
   appRouter.post('/api/auth/register', async (ctx) => {
     if (ctx.app.cfg.demoOnly) throw new HttpError(403, 'Bản demo trực tuyến tạm đóng đăng ký. Hãy đăng nhập bằng tài khoản demo (demo / demo123).');
     const b = await ctx.body();
@@ -823,6 +843,8 @@ module.exports = function (app) {
     return { user: publicUser(user) };
   });
 
+  // Đăng nhập bằng email hoặc tên tài khoản. Sai tên hay sai mật khẩu đều báo chung một câu
+  // để người ngoài không dò được tài khoản nào tồn tại.
   appRouter.post('/api/auth/login', async (ctx) => {
     const b = await ctx.body();
     rateCheck(ctx, typeof b.identifier === 'string' ? b.identifier : '');
@@ -842,6 +864,8 @@ module.exports = function (app) {
     return { user: publicUser(user) };
   });
 
+  // Đăng nhập Google: chuyển ID Token lên hàm máy chủ api/auth/google.js (origFetch là fetch thật), nhận hồ sơ đã xác minh.
+  // Tìm tài khoản theo googleSub (mã cố định của tài khoản Google); chưa có thì tạo mới với tên lấy từ phần trước @ của email.
   appRouter.post('/api/auth/google', async (ctx) => {
     const b = await ctx.body();
     if (typeof b.credential !== 'string' || !b.credential || b.credential.length > 12000) throw new HttpError(400, 'Thiếu thông tin xác thực Google.');
@@ -891,6 +915,7 @@ module.exports = function (app) {
 
   appRouter.get('/api/me', (ctx) => ({ user: publicUser(ctx.user) }));
 
+  // PATCH /me: đổi email, tên, mật khẩu, ảnh đại diện, ảnh bìa. Đổi thông tin quan trọng phải gửi kèm mật khẩu hiện tại.
   appRouter.patch('/api/me', async (ctx) => {
     const user = ctx.requireUser();
     const b = await ctx.body();
@@ -1006,6 +1031,7 @@ module.exports = function (app) {
     };
   });
 
+  // Lưu hoặc bỏ lưu một món cho người dùng hiện tại. Gọi lặp lại không tạo bản trùng (idempotent).
   function setSaved(ctx, shouldSave) {
     const user = ctx.requireUser();
     const context = modelLib.makeCtx(ctx.db, user);
@@ -1044,6 +1070,7 @@ module.exports = function (app) {
     return { items: list.map((x) => modelLib.reviewOf(context, x)), average: rating.rating, count: rating.ratingCount };
   });
 
+  // Gửi đánh giá: mỗi người một đánh giá cho mỗi món; đã có thì cập nhật (200), chưa có thì tạo mới (201).
   appRouter.post('/api/recipes/:id/reviews', async (ctx) => {
     const user = ctx.requireUser();
     app.writeLimit(ctx);
@@ -1068,6 +1095,7 @@ module.exports = function (app) {
     return { review: modelLib.reviewOf(context, review) };
   });
 
+  // Thích hoặc bỏ thích một đánh giá (likedBy lưu danh sách id người đã thích).
   appRouter.post('/api/reviews/:id/like', (ctx) => {
     const user = ctx.requireUser();
     app.writeLimit(ctx);
@@ -1293,6 +1321,8 @@ const INGREDIENT_IMAGES = {
   "xuong-ong": "/images/ingredients/xuong-ong.jpg"
 };
 
+// Giá mô phỏng của một nguyên liệu tại 6 cửa hàng: giá gốc x hệ số của cửa hàng x dao động nhỏ (theo hash32),
+// có thể kèm % giảm; trả về đã xếp từ rẻ đến đắt.
 function compareOne(name) {
   const ingredient = findByName(name);
   if (!ingredient) return { name, id: null, unit: null, price: null, stores: [] };
@@ -1327,6 +1357,9 @@ module.exports = function (app) {
     return { items: names.map(compareOne) };
   });
 
+  // GET /fridge: gợi ý món theo nguyên liệu đang có. Với mỗi món, lấy tối đa 8 nguyên liệu chính (rec.main),
+  // chia thành matched (có) và missing (thiếu); score = matched / tổng. "Đủ" khi không thiếu và khớp từ 2 mục.
+  // Kết quả xếp theo score, rồi số mục khớp, rồi điểm đánh giá.
   appRouter.get('/api/fridge', (ctx) => {
     const raw = String(ctx.query.ingredients || '').split(',').map((part) => part.trim()).filter(Boolean).slice(0, 60);
     const limit = validateLib.intParam(ctx.query, 'limit', 20, 1, 100);
@@ -1379,6 +1412,7 @@ const modelLib = require('../lib/model');
 module.exports = function (app) {
   const appRouter = app.router;
 
+  // Lưu góp ý từ trang Liên hệ vào bảng contacts (trong localStorage).
   appRouter.post('/api/contact', async (ctx) => {
     const wait = app.contactLimiter.hit(ctx.ip);
     if (wait) { const e = new HttpError(429, 'Bạn gửi quá nhiều tin nhắn. Vui lòng thử lại sau ' + wait + ' giây.'); e.headers = { 'Retry-After': String(wait) }; throw e; }
@@ -1397,6 +1431,7 @@ module.exports = function (app) {
 
 
   // Bảng vinh danh trang chủ: nhiều công thức nhất / nhiều đánh giá nhất / công thức được lưu nhiều nhất.
+  // Bảng vinh danh: người đăng nhiều công thức nhất, người đánh giá nhiều nhất, món được lưu nhiều nhất (đếm bằng Map).
   appRouter.get('/api/leaderboard', (ctx) => {
     const database = ctx.db;
     const byId = new Map(database.users.map((account) => [account.id, account]));
@@ -1444,6 +1479,8 @@ async function derive(password, saltBytes) {
   const key = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveBits']);
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations: 100000 }, key, 256));
 }
+// Mỗi mật khẩu có salt ngẫu nhiên 16 byte, nên hai người cùng mật khẩu vẫn ra hai bản băm khác nhau.
+// 100.000 vòng PBKDF2 làm việc dò mật khẩu chậm đi đáng kể.
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return 'p1$' + hex(salt) + '$' + await derive(password, salt);
@@ -1464,6 +1501,7 @@ def("lib/session", function (module, exports, require, __dirname) {
 // Phiên đăng nhập lưu trong localStorage của trình duyệt (không có cookie hay máy chủ).
 const MAX_AGE = 30 * 24 * 3600;
 const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('');
+// Phiên đăng nhập: mã ngẫu nhiên 24 byte, hết hạn sau 30 ngày.
 function createSession(database, userId) {
   const sid = rnd(), now = Date.now();
   database.sessions.push({ id: sid, userId, createdAt: now, expiresAt: now + MAX_AGE * 1000 });
@@ -1496,6 +1534,8 @@ const store = { data: null, save: persist, saveSoon: persist };
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, value) { try { if (value === null) localStorage.removeItem(k); else localStorage.setItem(k, value); return true; } catch (e) { return false; } }
 
+// Chỉ lưu phần người dùng thay đổi (không lưu lại cả db.json): các bảng COLLECTIONS, công thức người dùng đăng,
+// món mẫu bị xoá và phần sửa trên món mẫu. localStorage đầy thì báo lỗi 507.
 function persist() {
   const state = {};
   COLLECTIONS.forEach(function (k) { state[k] = database[k] || []; });
@@ -1531,6 +1571,7 @@ function loadState() {
   store.data = database;
 }
 
+// Chạy một lần: tải db.json, ghép với dữ liệu trong localStorage, rồi đăng ký mọi route.
 function init() {
   return origFetch('/data/db.json').then(function (response) {
     if (!response.ok) throw new Error('Không tải được /data/db.json (' + response.status + ')');
@@ -1544,6 +1585,8 @@ function init() {
 
 function json(status, obj) { return { status: status, data: obj }; }
 
+// Xử lý một yêu cầu giống một máy chủ nhỏ: tìm route khớp (router.match), đọc phiên từ localStorage,
+// gọi hàm của route với ctx (query, params, body, user...), rồi trả về { status, data } như một phản hồi HTTP.
 async function handle(url, method, bodyText) {
   const parsedUrl = new URL(url, location.origin);
   const matched = router.match(method, parsedUrl.pathname);

@@ -46,6 +46,8 @@
     });
   });
 
+  // Gom ô đã chọn thành URL cho trang kết quả, ví dụ ingredients=dam:thit-bo,rau-cu:ca-chua.
+  // Mỗi mã có dạng nhom:id để store.js biết nguyên liệu thuộc nhóm nào.
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     const tokens = [], tags = {};
@@ -55,11 +57,13 @@
       else tokens.push(box.name + ":" + box.value);
     });
     const tagNames = Object.keys(tags);
+    // Chưa chọn gì thì báo lỗi, không chuyển trang.
     if (tokens.length === 0 && tagNames.length === 0) {
       error.hidden = false;
       return;
     }
     const parts = [];
+    // Mã hoá URL nhưng giữ nguyên dấu ":" và "," cho dễ đọc trên thanh địa chỉ.
     if (tokens.length) parts.push("ingredients=" + encodeURIComponent(tokens.join(",")).replace(/%3A/gi, ":").replace(/%2C/gi, ","));
     tagNames.forEach(function (tagName) { parts.push(tagName + "=" + encodeURIComponent(tags[tagName].join(","))); });
     window.location.href = "/pages/fridge-results.html?" + parts.join("&");

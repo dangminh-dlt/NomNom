@@ -18,6 +18,7 @@ const NUTRITION_LABELS = {
 
 const escapeHtml = value => window.NomNom.esc(value);
 
+// Lấy giá trị theo đường dẫn có dấu chấm, ví dụ getValue(recipe, "author.name"). Thiếu nhánh nào thì trả về undefined.
 function getValue(obj, path) {
     let current = obj;
     const keys = path.split(".");
@@ -41,6 +42,7 @@ function imageUrl(recipeId, path) {
     return `/images/recipes/${encodeURIComponent(recipeId)}/${path.replace(/^images\//, "")}`;
 }
 
+// Hiện thông báo nhỏ ở góc màn hình trong vài giây (đã lưu, đã sao chép link...).
 function toast(message) {
     let toastElement = document.getElementById("recipe-toast");
     if (!toastElement) {
@@ -60,6 +62,7 @@ function currentUser() {
     return (window.NomNomAuth && window.NomNomAuth.user) || null;
 }
 
+// Gọi requireLogin của auth.js: khách sẽ thấy popup đăng nhập, Promise chỉ xong khi đăng nhập thành công.
 function requireLogin() {
     if (window.NomNomAuth && typeof window.NomNomAuth.requireLogin === "function") {
         return window.NomNomAuth.requireLogin();
@@ -71,12 +74,15 @@ function requireLogin() {
 /* Số lượng + đơn vị                                                   */
 /* ------------------------------------------------------------------ */
 
+// Làm tròn định lượng theo đơn vị: đơn vị đếm (quả, củ) làm tròn số nguyên và ít nhất là 1;
+// từ 10 trở lên làm tròn số nguyên; nhỏ hơn 10 giữ một chữ số thập phân (1,5 muỗng).
 function roundQty(qty, unit, units) {
     if (units[unit]?.dimension === "count") return Math.max(1, Math.round(qty));
     if (qty >= 10) return Math.round(qty);
     return Math.round(qty * 10) / 10;
 }
 
+// Đơn vị gọn (g, ml, kg) viết liền số: "300g"; đơn vị khác có dấu cách: "2 quả".
 function formatAmount(qty, unit, units) {
     const value = roundQty(qty, unit, units);
     return units[unit]?.compact ? `${value}${unit}` : `${value} ${unit}`;
@@ -122,6 +128,7 @@ function costTextOf(total, perServing) {
     return `${formatPrice(total)} | ${formatPrice(perServing)} / phần`;
 }
 
+// Đưa công thức mẫu (trong db.json) và công thức người dùng đăng về cùng một dạng để phần hiển thị chỉ xử lý một kiểu dữ liệu.
 function normalizeRecipe(raw, recipeId) {
     const num = rawValue => { const parsed = Number(rawValue); return Number.isFinite(parsed) ? parsed : 0; };
     const title = raw.title || raw.name || "Công thức";
@@ -198,6 +205,8 @@ function starsHtml(score) {
     return `<span class="star-on">${"★".repeat(filled)}</span><span class="star-off">${"★".repeat(5 - filled)}</span>`;
 }
 
+// Điền dữ liệu vào HTML theo thuộc tính: data-bind="title" thì gán textContent bằng recipe.title,
+// data-bind-value cho ô nhập, data-stars cho hàng sao. Nhờ vậy HTML không phải viết lại bằng JS.
 function renderBindings(recipe) {
     document.querySelectorAll("[data-bind]").forEach(element => {
         const value = getValue(recipe, element.dataset.bind);
@@ -274,6 +283,8 @@ function renderGallery(recipe) {
     }
 }
 
+// Mỗi nguyên liệu là một thẻ span giữ số lượng gốc trong data-qty (hoặc data-min, data-max cho khoảng "1 - 2").
+// Khi đổi khẩu phần, initServingsScaler tính lại từ số gốc này chứ không đọc lại chữ đang hiện.
 function ingredientSpan(item, name, units) {
     const displayName = item.note ? `${name} (${item.note})` : name;
     const ingredientAttr = ` data-ingredient-id="${escapeHtml(item.ingredientId || name)}"`;
@@ -382,6 +393,7 @@ function renderTocSteps(recipe) {
         .join("");
 }
 
+// Món tương tự: lấy món cùng danh mục, bỏ chính món đang xem.
 async function renderSimilar(recipe) {
     const container = document.getElementById("similar-recipes-container");
     const section = container && container.closest(".similar-recipes");
@@ -438,6 +450,8 @@ function renderNutrition(recipe) {
 /*   tính lại từ data-qty/data-min (không parse chữ "500g gạo tấm").    */
 /* ------------------------------------------------------------------ */
 
+// Đổi khẩu phần: factor = số phần đang chọn / số phần gốc, mọi định lượng nhân với factor rồi làm tròn.
+// Ví dụ Phở bò 2 phần lên 3 phần: 300 g x 3/2 = 450 g. Giá mỗi phần giữ nguyên, tổng chi phí = giá mỗi phần x số phần.
 function initServingsScaler(recipe, units) {
     const servingsInput = document.getElementById("servings-input");
     const metaServings = document.getElementById("meta-servings");
@@ -494,6 +508,8 @@ function initServingsScaler(recipe, units) {
 /* Scrollspy cho mục lục                                               */
 /* ------------------------------------------------------------------ */
 
+// Mục lục TỔNG QUAN bên phải: tô sáng mục đang đọc. Mục đang đọc là section có mép trên gần nhất
+// nhưng đã cuộn qua vạch SCROLLSPY_OFFSET (140 px tính từ đầu màn hình).
 function initScrollSpy() {
     const items = [...document.querySelectorAll('.toc a[href^="#"]')]
         .map(link => ({
@@ -544,6 +560,7 @@ function initScrollSpy() {
         setActive(current.link);
     }
 
+    // Sự kiện scroll bắn rất nhiều lần; chỉ tính lại tối đa một lần mỗi khung hình nhờ requestAnimationFrame và cờ ticking.
     function requestUpdate() {
         if (ticking) return;
         ticking = true;
@@ -560,6 +577,7 @@ function initScrollSpy() {
 /* Lưu công thức (trái tim)                                            */
 /* ------------------------------------------------------------------ */
 
+// Nút Lưu (trái tim): yêu cầu đăng nhập trước.
 function initSave(recipe) {
     const buttons = [...document.querySelectorAll(".save-button, .save-recipe-button")];
     if (!buttons.length) return;
@@ -584,6 +602,7 @@ function initSave(recipe) {
         }
         busy = true;
         const previous = saved;
+        // Cập nhật lạc quan (optimistic UI): đổi giao diện ngay rồi mới gửi yêu cầu; lỗi thì quay lại trạng thái cũ (previous).
         saved = !saved;           // lạc quan
         paint();
         try {
@@ -621,6 +640,8 @@ function initSave(recipe) {
 /* In + chia sẻ                                                        */
 /* ------------------------------------------------------------------ */
 
+// In: window.print() (recipe.css có @media print để bản in gọn). Chia sẻ: điện thoại có navigator.share thì mở bảng chia sẻ
+// của hệ điều hành, không có thì chép link vào clipboard, cuối cùng mới dùng prompt để người dùng tự chép.
 function initPrintShare(recipe) {
     document.querySelector(".print-recipe-button")?.addEventListener("click", () => window.print());
 
@@ -656,6 +677,7 @@ function formatDateTime(iso) {
     return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${String(date.getFullYear()).slice(2)} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// Phần bình luận và đánh giá sao: mỗi tài khoản có một đánh giá cho mỗi món; gửi lại thì cập nhật đánh giá cũ.
 function initReviews(recipe) {
     const form = document.getElementById("review-form");
     const list = document.getElementById("comment-list");
@@ -720,6 +742,7 @@ function initReviews(recipe) {
     }
     textarea.addEventListener("input", () => { textarea.dataset.touched = "1"; });
 
+    // Sắp xếp bình luận trên bản sao (slice) để không đổi mảng gốc: mới nhất, cũ nhất, hoặc nhiều lượt thích nhất.
     function sorted() {
         const copy = reviews.slice();
         const mode = sortSel ? sortSel.value : "new";
@@ -864,6 +887,8 @@ function normalizeUnits(units) {
     return units || {};
 }
 
+// Khởi động trang: đọc ?id= trên URL, tải công thức, chuẩn hoá rồi vẽ từng phần. Không có id thì về trang Danh mục;
+// công thức không tồn tại (404) thì hiện thông báo lỗi trong trang.
 async function init() {
     const recipeId = new URLSearchParams(window.location.search).get("id");
     if (!recipeId) {

@@ -7,6 +7,10 @@
     const forms = Array.from(document.querySelectorAll(".site-login__form, .site-signup__form"));
     if (!forms.length) return;
 
+    // sdkPromise: lời hứa tải thư viện Google (chỉ tải một lần).
+    // setupPromise, setupExpires: kết quả lấy clientId + nonce từ máy chủ, dùng lại trong 8 phút.
+    // activeForm: popup (đăng nhập hay đăng ký) mà người dùng vừa bấm nút Google.
+    // busy: đang gửi mã Google lên máy chủ, chặn bấm lần hai. entries: thông tin nút Google của từng form.
     let sdkPromise = null;
     let setupPromise = null;
     let setupExpires = 0;
@@ -14,6 +18,8 @@
     let busy = false;
     const entries = new Map();
 
+    // Đổi giao diện nút Google theo trạng thái: idle (chưa tải), loading (đang kết nối), ready (nút thật của Google đã hiện),
+    // busy (đang đăng nhập), error (lỗi, hiện câu báo). Khi chưa ready thì hiện nút dự phòng do NomNom tự vẽ.
     function showState(entry, state, message = "") {
         const processing = state === "loading" || state === "busy";
         entry.group.dataset.state = state;
@@ -28,6 +34,8 @@
         entry.status.hidden = !message;
     }
 
+    // Chèn thẻ script của Google Identity Services vào trang khi cần (không tải sẵn ở mọi trang).
+    // Quá 15 giây chưa tải xong thì báo lỗi để người dùng chuyển sang đăng nhập bằng email.
     function loadSdk() {
         if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
         if (sdkPromise) return sdkPromise;
@@ -52,6 +60,7 @@
         return sdkPromise;
     }
 
+    // Xoá nút Google đã vẽ và bắt buộc lấy nonce mới ở lần sau (mỗi nonce chỉ dùng được một lần).
     function resetSetup() {
         setupPromise = null;
         setupExpires = 0;
@@ -61,6 +70,9 @@
         });
     }
 
+    // Google gọi hàm này sau khi người dùng chọn tài khoản. response.credential là ID Token (một chuỗi JWT đã ký).
+    // Gửi token tới /auth/google: store.js chuyển tiếp lên hàm máy chủ api/auth/google.js để kiểm tra chữ ký,
+    // rồi tạo hoặc gộp tài khoản NomNom theo email Google.
     async function receiveCredential(response) {
         const form = activeForm || forms.find(item => item.closest("dialog")?.open);
         if (!form || !form.closest("dialog")?.open || busy || auth.user) return;
@@ -73,6 +85,7 @@
         busy = true;
         let failure = "";
         showState(entry, "busy", "Đang xác thực tài khoản Google.");
+        // Khoá cả hai form trong lúc chờ để không gửi đăng nhập hai lần.
         forms.forEach(item => { item.querySelector(".site-auth__submit").disabled = true; entries.get(item).mount.inert = true; });
         try {
             const data = await auth.http("POST", "/auth/google", { credential: response.credential });
@@ -89,6 +102,8 @@
         }
     }
 
+    // Bước 1 của luồng Google: GET /api/auth/google lấy clientId và nonce (máy chủ cũng đặt nonce vào cookie HttpOnly).
+    // Bước 2: tải thư viện Google và khởi tạo với clientId, nonce và hàm nhận kết quả receiveCredential.
     function setup() {
         if (setupPromise && Date.now() < setupExpires) return setupPromise;
         resetSetup();
@@ -107,6 +122,7 @@
         return setupPromise;
     }
 
+    // Vẽ nút "Đăng nhập bằng Google" thật của Google vào form, rộng bằng form (tối đa 400 px).
     async function prepare(form) {
         const entry = entries.get(form);
         if (busy || entry.loading || !form.closest("dialog")?.open) return;
@@ -133,6 +149,9 @@
         }
     }
 
+    // Với mỗi form (đăng nhập, đăng ký): chèn khối nút Google lên đầu form, rồi theo dõi:
+    // - MutationObserver: popup vừa mở (thuộc tính open) thì chuẩn bị nút Google.
+    // - ResizeObserver: form đổi chiều rộng (xoay màn hình...) thì vẽ lại nút cho vừa.
     forms.forEach(form => {
         const defaultLabel = form.classList.contains("site-signup__form") ? "Đăng ký bằng Google" : "Đăng nhập bằng Google";
         const group = document.createElement("div");
@@ -169,6 +188,7 @@
         if (dialog.open) prepare(form);
     });
 
+    // Đăng xuất thì tắt tự chọn tài khoản Google và xoá nút cũ.
     auth.onChange(user => {
         if (!user) { window.google?.accounts?.id?.disableAutoSelect(); resetSetup(); }
     });

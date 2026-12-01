@@ -1,3 +1,4 @@
+/* Trang chủ. Phần 1: banner trượt dọc (3 ảnh), bấm mũi tên lên/xuống để đổi ảnh. */
 const track = document.getElementById('track');
 const upBtn = document.getElementById('up-button');
 const downBtn = document.getElementById('down-button');
@@ -5,6 +6,7 @@ const downBtn = document.getElementById('down-button');
 let currentIndex = 0;
 const totalSlides = document.querySelectorAll('.slide').length;
 
+// Dịch cả dải ảnh lên theo chỉ số: ảnh thứ i nằm ở vị trí -i * 100%. CSS transition tạo hiệu ứng trượt.
 function updateSlidePosition() {
   // Pulls the track up on the Y axis
   track.style.transform = `translateY(-${currentIndex * 100}%)`;
@@ -39,11 +41,14 @@ upBtn.addEventListener('click', () => {
   const catBox = document.querySelector(".category-container");
   if (!window.NomNom || !NomNom.data) return;
 
+  // Thay nội dung khối bằng câu báo lỗi kèm nút "Thử lại" (gọi lại hàm tải).
   function errorBlock(box, retry) {
     box.innerHTML = '<p class="home-error">Không tải được dữ liệu. <button type="button">Thử lại</button></p>';
     box.querySelector("button").addEventListener("click", retry);
   }
 
+  // Tải danh sách món vào một khối: hiện thẻ giữ chỗ trước, có dữ liệu thì vẽ thẻ món, lỗi thì hiện nút Thử lại.
+  // after(items) là hàm tuỳ chọn chạy sau khi vẽ xong.
   function loadRecipes(box, params, cls, imgCls, count, after) {
     box.innerHTML = NomNom.skeletonHtml(count, cls);
     NomNom.data.get("/recipes", params).then(function (result) {
@@ -64,6 +69,7 @@ upBtn.addEventListener('click', () => {
     loadRecipes(popular, { sort: "rating", limit: 4 }, "compact-recipe-card", "recipe-image-medium", 4, function (items) {
     });
   }
+  // Công thức thịnh hành: 4 món điểm cao nhất. Công thức mới từ cộng đồng: 4 món mới nhất.
   if (community) loadRecipes(community, { sort: "new", limit: 4 }, "recipe-card", "recipe-image", 4);
 
   /* Bảng vinh danh: dữ liệu từ NomNom.data.get("/leaderboard"). Trước khi tải xong các thẻ ẩn tạm (is-loading);
@@ -74,6 +80,7 @@ upBtn.addEventListener('click', () => {
     if (!box) return;
     function hideCard(card) { if (card) card.style.display = "none"; }
     NomNom.data.get("/leaderboard").then(function (leaderboard) {
+      // Điền tên, ảnh đại diện và mô tả vào một thẻ vinh danh; không có người dùng thì ẩn thẻ. Trả về true nếu thẻ được hiện.
       function fill(card, user, descSel, text) {
         if (!card) return false;
         if (!user) { hideCard(card); return false; }
@@ -103,6 +110,8 @@ upBtn.addEventListener('click', () => {
     }, function () { if (section) section.style.display = "none"; });
   })();
 
+  // Phân loại phổ biến: lấy 7 danh mục đầu, mỗi danh mục gọi thêm 1 lần để lấy ảnh món điểm cao nhất,
+  // chờ đủ bằng Promise.all rồi vẽ cùng lúc, cuối cùng thêm thẻ "Xem Thêm".
   function loadCategories() {
     if (!catBox) return;
     NomNom.data.get("/categories").then(function (result) {
@@ -141,6 +150,7 @@ document.querySelectorAll("a[data-auth-open]").forEach(link => {
   const btn = cta.querySelector(".cta__sign-up-button");
   const note = cta.querySelector(".support-log-in-text");
   const origText = btn.textContent, origAction = btn.getAttribute("data-auth-open");
+  // Đổi khối kêu gọi theo trạng thái đăng nhập: thành viên thấy nút Đăng tải công thức, khách thấy nút Đăng ký.
   function sync(user) {
     if (user) {
       if (note) note.hidden = true;
@@ -154,6 +164,7 @@ document.querySelectorAll("a[data-auth-open]").forEach(link => {
       btn.onclick = null;
     }
   }
+  // auth.js phát sự kiện này mỗi khi đăng nhập hoặc đăng xuất.
   document.addEventListener("nomnom:auth-change", function (e) { sync(e.detail && e.detail.user); });
   window.addEventListener("load", function () { if (window.NomNomAuth && NomNomAuth.user) sync(NomNomAuth.user); });
 })();

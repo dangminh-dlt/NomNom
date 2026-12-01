@@ -9,10 +9,13 @@
     };
     const availableDialogs = Object.values(dialogs).filter(Boolean);
 
+    // activeDialog: popup đang mở. returnFocus: phần tử đã mở popup, để trả focus khi đóng.
+    // savedBodyStyle: style cũ của body, để mở lại cuộn trang sau khi đóng popup.
     let activeDialog = null;
     let returnFocus = null;
     let savedBodyStyle = null;
 
+    // Khoá cuộn trang phía sau popup. Bù thêm padding bằng bề rộng thanh cuộn để nội dung không bị giật sang phải.
     function lockBackground() {
         const body = document.body;
         savedBodyStyle = { overflow: body.style.overflow, paddingRight: body.style.paddingRight };
@@ -36,6 +39,8 @@
         status.hidden = false;
     }
 
+    // Hiện lỗi dưới một ô nhập. Dòng lỗi được nối với ô qua aria-describedby để trình đọc màn hình đọc kèm;
+    // aria-invalid đánh dấu ô đang sai.
     function setFieldError(input, message) {
         const error = document.getElementById(input.getAttribute("aria-describedby"));
         if (message) input.setAttribute("aria-invalid", "true");
@@ -46,6 +51,7 @@
         }
     }
 
+    // Đọc kết quả kiểm tra có sẵn của trình duyệt (Constraint Validation API: validity) và đổi thành câu báo tiếng Việt.
     function getFieldError(input) {
         if (input.validity.valueMissing) return input.dataset.requiredMessage;
         if (input.validity.typeMismatch) return "Bạn hãy nhập địa chỉ email hợp lệ.";
@@ -53,6 +59,7 @@
         return input.validity.valid ? "" : "Bạn hãy kiểm tra lại thông tin này.";
     }
 
+    // Kiểm tra mọi ô bắt buộc của form, hiện lỗi từng ô và đưa focus tới ô sai đầu tiên. Trả về true nếu hợp lệ.
     function validateForm(form) {
         form.querySelector(".site-auth__status").hidden = true;
         let firstInvalid = null;
@@ -69,6 +76,7 @@
         return !firstInvalid;
     }
 
+    // Đưa popup về trạng thái ban đầu khi đóng: xoá mật khẩu, ẩn lại mật khẩu, bỏ tick, xoá lỗi.
     function resetDialog(dialog) {
         dialog.querySelectorAll("input").forEach(input => {
             if (input.hasAttribute("data-auth-password")) {
@@ -86,6 +94,8 @@
         dialog.querySelector(".site-auth__status").hidden = true;
     }
 
+    // Mở popup đăng nhập hoặc đăng ký. Đang mở popup này mà chuyển sang popup kia thì chỉ đổi popup,
+    // không mở khoá cuộn và không trả focus ở giữa. showModal() làm phần nền không bấm được và cho đóng bằng Esc.
     function openPopup(action, trigger = document.activeElement) {
         const nextDialog = dialogs[action];
         if (!nextDialog) return false;
@@ -118,6 +128,8 @@
             return event.clientX < rect.left || event.clientX > rect.right ||
                 event.clientY < rect.top || event.clientY > rect.bottom;
         }
+        // Bấm ra vùng tối ngoài popup thì đóng. Phải nhấn xuống và thả ra đều ở ngoài,
+        // để người dùng kéo chọn chữ trong ô nhập rồi thả chuột ra ngoài không làm đóng popup.
         dialog.addEventListener("pointerdown", event => {
             backdropPressed = event.target === dialog && outsideDialog(event);
         });
@@ -128,6 +140,7 @@
             const button = event.target.closest("button");
             if (!button) return;
             if (button.hasAttribute("data-auth-close")) closePopup(dialog);
+            // Nút con mắt: đổi ô mật khẩu qua lại giữa type="password" (ẩn) và type="text" (hiện).
             if (button.hasAttribute("data-auth-password-toggle")) {
                 const input = document.getElementById(button.getAttribute("aria-controls"));
                 const visible = input.type === "password";
@@ -143,6 +156,7 @@
             event.preventDefault();
             closePopup(dialog);
         });
+        // Bẫy focus: Tab ở phần tử cuối quay về phần tử đầu (Shift+Tab thì ngược lại), focus không ra khỏi popup.
         dialog.addEventListener("keydown", event => {
             // Escape thuộc popup đang mở, không chuyển cho menu header phía sau.
             if (event.key === "Escape") {
@@ -164,6 +178,7 @@
                 first.focus();
             }
         });
+        // Popup đóng hẳn: dọn form, mở cuộn trang, báo cho ai đang chờ đăng nhập (settlePending) và trả focus về nút đã mở popup.
         dialog.addEventListener("close", () => {
             // Khi chuyển Login → Signup, không trả focus hay mở cuộn nền giữa chừng.
             if (activeDialog !== dialog || dialog.open) return;
@@ -195,6 +210,7 @@
         form.addEventListener("change", onEdit);
     });
 
+    // Nhận yêu cầu từ header (sự kiện tuỳ biến): login, signup thì mở popup; logout thì hỏi xác nhận trước.
     document.addEventListener("nomnom:auth-request", event => {
         const action = event.detail?.action;
         if (action === "logout") { event.preventDefault(); confirmLogout(); return; }
@@ -209,10 +225,13 @@
     });
 
     /* ---------- Trạng thái đăng nhập thật ---------- */
+    // currentUser: người đang đăng nhập (null là khách). listeners: các hàm đăng ký qua onChange.
+    // pending: các lời hứa đang chờ requireLogin() (ví dụ bấm Lưu món khi chưa đăng nhập).
     let currentUser = null;
     const listeners = [];
     let pending = [];
 
+    // Gọi kho dữ liệu store.js; status từ 400 trở lên thì ném lỗi kèm status và field (tên ô gây lỗi).
     function http(method, path, body) {
         return window.NomNomStore.run(method, path, body).then(res => {
             const data = res.data;
@@ -226,6 +245,7 @@
         });
     }
 
+    // Trả kết quả cho các lời hứa đang chờ: đã đăng nhập thì resolve, đóng popup mà chưa đăng nhập thì reject.
     function settlePending() {
         const list = pending;
         pending = [];
@@ -240,6 +260,8 @@
         if (listItem) listItem.remove();
     }
 
+    // Đổi người dùng hiện tại. Chỉ khi thật sự thay đổi mới phát sự kiện nomnom:auth-change và gọi các listener,
+    // để header, trang chủ, trang công thức... cập nhật theo.
     function setUser(user) {
         const changed = (currentUser && currentUser.id) !== (user && user.id) ||
             (currentUser && user && (currentUser.username !== user.username || currentUser.email !== user.email));
@@ -254,6 +276,8 @@
         if (currentUser) settlePending();
     }
 
+    // Sau khi đăng nhập: đóng popup, nếu URL có ?next= thì mở lại trang đích. Chỉ nhận đích cùng nguồn (origin)
+    // để không bị lợi dụng chuyển hướng sang website lạ.
     function afterLogin() {
         const dlg = activeDialog;
         if (dlg && dlg.open) closePopup(dlg);
@@ -270,6 +294,8 @@
         return openPopup(mode === "signup" ? "signup" : "login");
     }
 
+    // Dùng trước thao tác cần tài khoản: đã đăng nhập thì chạy tiếp ngay; chưa thì mở popup và chờ
+    // (Promise resolve khi đăng nhập xong, reject khi người dùng đóng popup).
     function requireLogin() {
         if (currentUser) return Promise.resolve(currentUser);
         return new Promise((resolve, reject) => {
@@ -281,6 +307,8 @@
     /* Popup hỏi lại trước khi đăng xuất; tạo khi cần, dùng lại các lần sau. */
     let logoutDialog = null;
     let logoutTrigger = null;
+    // Tạo popup lần đầu bằng JS (không cần viết HTML ở 15 trang), các lần sau dùng lại.
+    // "Ở lại" chỉ đóng popup; "Đăng xuất" gọi logout(), lỗi thì báo ngay trong popup.
     function confirmLogout() {
         if (!currentUser || logoutDialog?.open) return;
         logoutTrigger = document.activeElement;
@@ -306,6 +334,7 @@
             logoutDialog.addEventListener("keydown", event => {
                 if (event.key === "Escape") event.stopPropagation();
             });
+            // Đang gửi yêu cầu đăng xuất thì không cho Esc đóng popup giữa chừng.
             logoutDialog.addEventListener("cancel", event => {
                 if (confirm.disabled) event.preventDefault();
             });
@@ -337,6 +366,8 @@
         logoutDialog.querySelector("[data-logout-cancel]").focus();
     }
 
+    // Xoá phiên trong store.js rồi đặt người dùng về null. Đang ở trang đăng tải hoặc Góc của tôi
+    // (trang chỉ dành cho thành viên) thì chuyển về trang chủ.
     function logout() {
         return http("POST", "/auth/logout", {}).then(() => {
             setUser(null);
@@ -346,11 +377,14 @@
         });
     }
 
+    // Đăng ký hàm chạy mỗi khi trạng thái đăng nhập đổi. Trả về hàm huỷ đăng ký.
     function onChange(callback) {
         if (typeof callback === "function") listeners.push(callback);
         return () => { const i = listeners.indexOf(callback); if (i >= 0) listeners.splice(i, 1); };
     }
 
+    // Khi tải trang: hỏi store.js ai đang đăng nhập (đọc phiên trong localStorage).
+    // URL có ?login=1 hoặc ?signup=1 thì tự mở popup tương ứng (dùng khi trang tài khoản chuyển khách về trang chủ).
     const ready = http("GET", "/me").then(data => data && data.user || null, () => null).then(user => {
         setUser(user);
         const queryParams = new URLSearchParams(location.search);
@@ -360,6 +394,7 @@
         return user;
     });
 
+    // Các hàm xuất ra cho file khác dùng qua window.NomNomAuth.
     const api = {
         ready, user: null, refresh(updatedUser) { setUser(updatedUser); }, open, requireLogin, logout, onChange,
         // dùng nội bộ bởi login.js / signup.js
@@ -368,6 +403,7 @@
     };
     window.NomNomAuth = api;
     // Mọi trang đã nạp auth.js đều dùng cùng nút Google; không phải sửa từng bản HTML.
+    // Tải google-auth.js sau (async) để nút Google không làm chậm lần hiển thị đầu của trang.
     if (availableDialogs.length) {
         const googleScript = document.createElement("script");
         googleScript.src = "/js/components/google-auth.js";

@@ -6,6 +6,8 @@ const MAX_IMAGE_SIDE = 1600;
 const MAX_UPLOAD_BYTES = 2.8 * 1024 * 1024; // giới hạn 3MB (tính trên dữ liệu gốc)
 const MAX_GALLERY = 5;
 const DRAFT_KEY_PREFIX = "nomnom:upload-draft:v2:";
+// Bản nháp lưu theo từng tài khoản: khoá localStorage = DRAFT_KEY_PREFIX + id người dùng, để hai người
+// dùng chung máy không thấy nháp của nhau. draftReady = false cho tới khi đã nạp xong nháp cũ.
 let draftOwnerId = null;
 let draftKey = null;
 let draftReady = false;
@@ -187,10 +189,13 @@ function renderGallery() {
         </li>`).join("");
 }
 
+// Chỉ nhận ảnh PNG, JPG, WebP (kiểm tra theo kiểu MIME của file).
 function validImageFile(file) {
     return /^image\/(png|jpe?g|webp)$/i.test(file.type);
 }
 
+// Chọn ảnh món: tối đa MAX_GALLERY ảnh. URL.createObjectURL tạo link tạm để xem trước ảnh ngay, chưa cần đọc file.
+// Ảnh đầu tiên trong danh sách được dùng làm ảnh bìa.
 galleryInput.addEventListener("change", () => {
     const errors = [];
     [...galleryInput.files].forEach(file => {
@@ -214,10 +219,12 @@ galleryPreviews.addEventListener("click", event => {
     const btn = event.target.closest(".preview-remove");
     if (!btn) return;
     const [removed] = gallery.splice(Number(btn.dataset.index), 1);
+    // Giải phóng link tạm của ảnh vừa xoá để trình duyệt thu hồi bộ nhớ.
     if (removed) URL.revokeObjectURL(removed.url);
     renderGallery();
 });
 
+// Đọc file thành đối tượng Image để biết kích thước thật trước khi vẽ lên canvas.
 function loadImage(file) {
     return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
@@ -229,6 +236,8 @@ function loadImage(file) {
 }
 
 // Thu nhỏ về tối đa 1600px, xuất JPEG 0.85; nếu vẫn quá lớn thì giảm tiếp.
+// Mỗi lượt: vẽ ảnh lên canvas theo tỉ lệ scale, xuất JPEG, ước lượng dung lượng (base64 dài hơn dữ liệu gốc 4/3,
+// nên nhân 0,75). Còn quá MAX_UPLOAD_BYTES thì thu nhỏ thêm 20% và giảm chất lượng, thử tối đa 5 lượt.
 async function fileToDataUrl(file) {
     const img = await loadImage(file);
     let scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
@@ -250,6 +259,7 @@ async function fileToDataUrl(file) {
     throw new Error(`Ảnh "${file.name}" quá lớn, hãy chọn ảnh nhỏ hơn.`);
 }
 
+// Nén ảnh rồi gửi tới /uploads; store.js lưu ảnh và trả về đường dẫn để gắn vào công thức.
 async function uploadFile(file) {
     const dataUrl = await fileToDataUrl(file);
     const res = await api.post("/uploads", { dataUrl });
@@ -406,6 +416,7 @@ stepsContainer.addEventListener("click", event => {
 /* Bản nháp (localStorage, không lưu ảnh)                              */
 /* ------------------------------------------------------------------ */
 
+// Gom toàn bộ chữ trong form thành một object để lưu nháp. Ảnh không lưu được (quá lớn cho localStorage).
 function collectDraft() {
     const nutrition = {};
     NUTRIENTS.forEach(nutrientId => { nutrition[nutrientId] = document.getElementById(nutrientId)?.value || ""; });
@@ -418,6 +429,7 @@ function collectDraft() {
     };
 }
 
+// Form chưa nhập gì thì không lưu nháp (và xoá nháp cũ nếu có).
 function isDraftEmpty(draft) {
     return !draft.title && !draft.description && !draft.prep && !draft.cook && !draft.cost
         && !draft.category && !draft.region && !draft.tested && (!draft.servings || draft.servings === servingsInput.defaultValue)
@@ -440,6 +452,7 @@ function saveDraft(manual) {
 }
 
 let draftTimer = null;
+// Tự lưu nháp sau 600 ms kể từ lần gõ cuối (debounce): gõ liên tục thì hẹn lại giờ, không ghi localStorage mỗi phím.
 function scheduleDraft() {
     if (!draftReady || submitting) return;
     clearTimeout(draftTimer);
@@ -462,6 +475,7 @@ function clearDraft() {
     draftClearBtn.hidden = true;
 }
 
+// Đổ bản nháp đã lưu trở lại vào các ô của form.
 function applyDraft(draft) {
     if (!draft) return;
     nameInput.value = draft.title || "";
@@ -512,6 +526,7 @@ draftClearBtn.addEventListener("click", () => {
 /* ------------------------------------------------------------------ */
 
 // Chuỗi đại diện cho danh sách nguyên liệu, để so sánh xem người dùng có đổi gì không
+// Tạo "chữ ký" của danh sách nguyên liệu (id, số lượng, đơn vị, đã sắp xếp) để so xem người dùng đã sửa nguyên liệu so với công thức gốc chưa.
 function ingredientKey(list) {
     return (list || [])
         .map(item => item.ingredientId + "|" + Number(item.qty) + "|" + item.unit)
@@ -524,6 +539,8 @@ function formHasContent() {
 }
 
 // mode: "template" (dùng mẫu) hoặc "fork" (cải tiến công thức người khác)
+// Điền form từ một công thức có sẵn. mode "template": dùng làm mẫu; mode "fork": cải tiến công thức,
+// khi đăng sẽ ghi "Cải tiến từ: <món gốc>" và bắt buộc phải sửa so với bản gốc.
 function fillFormFromRecipe(recipe, mode) {
     nameInput.value = recipe.name || recipe.title || "";
 
@@ -590,6 +607,7 @@ function fillFormFromRecipe(recipe, mode) {
     scheduleDraft();
 }
 
+// Form đang có nội dung thì hỏi lại trước khi ghi đè. history: 0 để việc mở mẫu không bị tính vào Lịch sử xem.
 async function useRecipe(recipeId, mode) {
     if (formHasContent() && !window.confirm("Thay nội dung đang nhập bằng công thức này?")) return;
     try {
@@ -623,6 +641,7 @@ templateApplyBtn.addEventListener("click", () => {
 
 let nameTimer = null;
 
+// Gõ tên món (từ 3 ký tự) thì tìm món trùng tên đã có, gợi ý dùng làm mẫu thay vì đăng trùng.
 async function suggestByName() {
     const query = nameInput.value.trim();
     if (query.length < 3) { nameSuggestions.hidden = true; return; }
@@ -644,6 +663,7 @@ async function suggestByName() {
     }
 }
 
+// Debounce 400 ms: chỉ tìm khi người dùng ngừng gõ một chút.
 nameInput.addEventListener("input", () => {
     clearTimeout(nameTimer);
     nameTimer = setTimeout(suggestByName, 400); // đợi người dùng gõ xong một chút rồi mới tìm
@@ -670,6 +690,8 @@ regionInput.addEventListener("change", () => {
     showRegionHint();
 });
 
+// Áp dụng gợi ý vùng miền: nhân số lượng của các nguyên liệu trong REGION_RULES với hệ số tương ứng
+// (ví dụ Miền Nam: đường x 1,3). Mỗi vùng chỉ áp dụng một lần để không nhân dồn.
 regionApplyBtn.addEventListener("click", () => {
     const region = regionInput.value;
     const rule = REGION_RULES[region];
@@ -720,6 +742,8 @@ async function loadUnits() {
 }
 
 // Đổi số lượng của 1 nguyên liệu ra gram. Trả về null nếu không đổi được.
+// Đổi số lượng một nguyên liệu ra gram: khối lượng và thể tích nhân hệ số toBase (kg = 1000 g, tạm coi 1 ml bằng 1 g);
+// đơn vị đếm (quả, củ) dùng bảng gramsPerUnit trong nutrition.json.
 function gramsOf(item) {
     const qty = Number(item.qty);
     if (!(qty > 0)) return null;
@@ -731,6 +755,8 @@ function gramsOf(item) {
     return perUnit ? qty * perUnit : null;
 }
 
+// Dinh dưỡng mỗi phần = tổng (chỉ số trên 100 g x số gram / 100) của mọi nguyên liệu, chia cho số khẩu phần.
+// Nguyên liệu chưa có dữ liệu thì liệt kê ra để người dùng tự bổ sung.
 function calcNutrition() {
     if (!nutritionData) return;
     const items = pickerItems;
@@ -789,6 +815,7 @@ servingsInput.closest(".small-input__wrapper")?.addEventListener("click", calcNu
 /* Kiểm tra dữ liệu                                                    */
 /* ------------------------------------------------------------------ */
 
+// Kiểm tra form trước khi đăng, hiện lỗi đỏ cạnh từng ô và trả về false nếu có lỗi.
 function validate() {
     clearErrors();
     const errors = [];
@@ -861,6 +888,8 @@ function setBusy(busy) {
     submitBtn.value = busy ? "ĐANG ĐĂNG..." : "ĐĂNG TẢI CÔNG THỨC";
 }
 
+// Đăng công thức theo 4 bước: (1) bắt đăng nhập, (2) kiểm tra form, (3) nén và tải từng ảnh (có thanh tiến độ),
+// (4) gửi công thức tới /recipes rồi mở trang chi tiết của món mới. Công thức thành viên mang nhãn Chưa xác thực.
 async function handleSubmit(event) {
     event.preventDefault();
     if (submitting) return;

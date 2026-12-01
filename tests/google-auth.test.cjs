@@ -1,3 +1,6 @@
+/* Kiểm thử đơn vị cho đăng nhập Google, chạy bằng "npm test" (node --test, Node 22.9 trở lên).
+// Không gọi Google thật: tự tạo cặp khoá RSA để ký ID Token giả, và thay verifier hoặc getClientId
+// của createHandler bằng bản giả. Phần cuối chạy store.js trong sandbox vm để thử luồng tạo tài khoản. */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { generateKeyPairSync, sign, webcrypto } = require("node:crypto");
@@ -13,6 +16,7 @@ const profile = { sub: "google-test-user", email: "google-test@example.com", nam
 const headers = { host: "localhost:3000", origin: "http://localhost:3000", "content-type": "application/json", cookie: "nomnom_google_nonce=" + NONCE };
 const root = path.resolve(__dirname, "..");
 
+// Gọi hàm xử lý với req, res giả lập và trả về status, header, body để kiểm tra.
 async function invoke(handler, options = {}) {
   const req = { method: "POST", headers: { ...headers, ...options.headers }, body: { credential: "signed-test-token" }, ...options };
   req.headers = { ...headers, ...options.headers };
@@ -85,6 +89,7 @@ test("Google library rejects wrong audience, expired token and invalid signature
   }
 });
 
+// Nạp store.js trong môi trường giả (localStorage, fetch giả) để thử luồng đăng nhập Google phía trình duyệt.
 function makeStore({ verified = profile, verificationStatus = 200 } = {}) {
   const local = new Map();
   const seed = fs.readFileSync(path.join(root, "data/db.json"), "utf8");

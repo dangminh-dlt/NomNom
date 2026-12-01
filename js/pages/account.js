@@ -8,10 +8,12 @@
   const nomNom = window.NomNom;
   const esc = nomNom.esc;
 
+  // Viết tắt cho querySelector ($) và querySelectorAll trả về mảng ($$).
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
   /* 1. Tab đang chọn */
+  // Lấy tên file trang hiện tại (saved.html, history.html...) để tô sáng đúng tab và chọn hàm khởi tạo ở cuối file.
   let file = (location.pathname.split("/").pop() || "overview.html").toLowerCase();
   if (file === "index.html" || file === "") file = "overview.html";
   $$(".user-tabs__tab").forEach(function (tab) {
@@ -22,6 +24,7 @@
   });
 
   /* ---------- tiện ích ---------- */
+  // Ngày giờ ISO thành dạng ngắn "dd.mm.yy hh.mm".
   function fmtDate(iso) {
     const date = new Date(iso);
     if (isNaN(date)) return "";
@@ -32,6 +35,7 @@
   function emptyMsg(list, text) {
     list.innerHTML = '<li class="u-empty">' + esc(text) + "</li>";
   }
+  // Ảnh món bị lỗi thì thay bằng ảnh mặc định (chỉ thay một lần để không lặp).
   function fixImgs(root) {
     $$("img[data-fb]", root).forEach(function (img) {
       img.addEventListener("error", function () {
@@ -40,6 +44,8 @@
     });
   }
 
+  // Thẻ món trong Góc của tôi. action = "unsave" thêm nút bỏ lưu; "delete" thêm nút sửa và xoá (trang Đã đăng tải).
+  // Mọi chữ lấy từ dữ liệu đều qua esc() trước khi ghép vào HTML.
   function cardHtml(recipe, action) {
     let btn = "";
     if (action === "unsave") {
@@ -56,6 +62,7 @@
       esc(recipe.name) + "</span></a>" + btn + "</li>";
   }
 
+  // Thẻ một đánh giá: tên món, người viết, số sao, thời gian, nội dung, nút thích. mode "full" có thêm nút Xoá.
   function reviewHtml(review, mode) {
     const delBtn = '<button class="cmt__reply" type="button" data-act="del-review" data-id="' + esc(review.id) + '">Xóa</button>';
     return '<li class="cmt__card" data-review="' + esc(review.id) + '"><article class="cmt">' +
@@ -72,6 +79,8 @@
   }
 
   /* ---------- phân trang ---------- */
+  // Phân trang riêng của Góc của tôi: hiện trang 1 đến 3, trang cuối và hai trang quanh trang hiện tại;
+  // bấm nút thì gọi onGo(số trang). Dùng onclick để mỗi lần vẽ lại chỉ có một listener.
   function renderPager(pager, total, current, onGo) {
     const list = $(".pager__list", pager);
     pager.hidden = total <= 1;
@@ -117,6 +126,7 @@
   }
 
   /* ---------- trang danh sách: saved / uploaded / history ---------- */
+  // Dùng chung cho 3 trang Đã lưu (saved), Đã đăng tải (uploaded), Lịch sử xem (history): khác nhau ở nút trên thẻ và câu khi trống.
   function initList(kind) {
     const list = $("[data-list]");
     const pager = $(".pager");
@@ -144,6 +154,7 @@
       heading.insertAdjacentElement("afterend", bar2);
     }
 
+    // Tải một trang danh sách từ /me/<kind>; số trang vượt quá tổng (vừa xoá hết trang cuối) thì tải trang cuối.
     function load(pageNumber) {
       page = Math.max(1, pageNumber || 1);
       list.setAttribute("aria-busy", "true");
@@ -168,6 +179,8 @@
       }).then(function () { list.removeAttribute("aria-busy"); });
     }
 
+    // Ủy quyền sự kiện: một listener cho mọi nút có data-act (bỏ lưu, xoá, sửa, xoá lịch sử) kể cả thẻ vẽ sau.
+    // Thao tác xoá hỏi lại bằng confirm() trước khi gọi dữ liệu.
     document.addEventListener("click", function (e) {
       const b = e.target.closest("[data-act]");
       if (!b) return;
@@ -204,6 +217,7 @@
   }
 
   /* ---------- đánh giá ---------- */
+  // Nút trên thẻ đánh giá: Thích (bấm lại để bỏ thích, cập nhật số lượt) và Xoá (xong thì tải lại danh sách).
   function bindReviewActions(list, reload) {
     list.addEventListener("click", function (e) {
       const b = e.target.closest("[data-act]");
@@ -234,6 +248,8 @@
   }
 
   /* ---------- tổng quan ---------- */
+  // Trang Tổng quan: mỗi khối (đã lưu, đã đăng, đánh giá, lịch sử) tìm theo aria-labelledby của section,
+  // tải /me/overview một lần và điền vào các khối, thêm số lượng cạnh tiêu đề.
   function initOverview() {
     const lists = {};
     $$("[data-list]").forEach(function (listElement) {
@@ -276,6 +292,8 @@
     initAccountBox();
   }
 
+  // Điền tên, ảnh đại diện, ảnh bìa và thông tin tài khoản. Tài khoản Google không đổi email và mật khẩu ở đây
+  // (Google quản lý), nên hai dòng đó bị khoá.
   function renderProfile(user) {
     const name = $(".profile-banner__name");
     if (name) name.textContent = user.username;
@@ -306,6 +324,8 @@
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/png,image/jpeg,image/webp";
+    // Đọc file bằng FileReader thành chuỗi data URL, vẽ lên canvas để cắt hoặc thu nhỏ,
+    // rồi xuất JPEG chất lượng 0,82 và lưu vào hồ sơ qua PATCH /me.
     input.onchange = function () {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -315,6 +335,8 @@
         const img = new Image();
         img.onload = function () {
           const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+          // Ảnh đại diện: cắt hình vuông ở giữa ảnh rồi thu về 256 x 256 px.
+          // Ảnh bìa: thu nhỏ giữ tỉ lệ để vừa khung 1400 x 600 px, không phóng to ảnh nhỏ (k tối đa là 1).
           if (kind === "avatar") {
             const side = Math.min(img.width, img.height);
             canvas.width = canvas.height = 256;
@@ -355,6 +377,7 @@
 
   /* ---------- sửa / xóa tài khoản ---------- */
   let dlg;
+  // Tạo một popup chỉnh sửa dùng chung (lần đầu mới tạo), dùng cho đổi email, tên, mật khẩu, sửa công thức, xoá tài khoản.
   function ensureDialog() {
     if (dlg) return dlg;
     dlg = document.createElement("dialog");
@@ -368,6 +391,8 @@
     $("[data-cancel]", dlg).addEventListener("click", function () { dlg.close(); });
     return dlg;
   }
+  // Mở popup với các ô theo opts.fields. Khi bấm Lưu, gọi opts.onSubmit(data); lỗi thì hiện trong popup
+  // và đưa focus tới ô có lỗi (err.field), thành công thì đóng popup.
   function openEditor(opts) {
     const dialog = ensureDialog();
     const form = $("form", dialog), errEl = $(".acc-dialog__error", dialog), submit = $("[type=submit]", dialog);
@@ -399,6 +424,8 @@
     form.elements[opts.fields[0].name].focus();
   }
 
+  // Các dòng Email, Tên đăng nhập, Mật khẩu trong khối tài khoản: bấm dòng thứ i mở popup defs[i].
+  // Đổi thông tin quan trọng phải nhập mật khẩu hiện tại để xác nhận.
   function initAccountBox() {
     const auth = window.NomNomAuth;
     function patch(body) {
@@ -465,6 +492,8 @@
   }
 
   /* ---------- khởi động: yêu cầu đăng nhập ---------- */
+  // Khởi động: chờ auth.js biết ai đang đăng nhập. Khách bị chuyển về trang chủ kèm ?login=1 (mở popup)
+  // và next= (quay lại đúng trang này sau khi đăng nhập).
   function start() {
     const auth = window.NomNomAuth;
     if (!auth) return;

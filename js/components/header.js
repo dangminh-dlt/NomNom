@@ -34,11 +34,13 @@
     // Giữ mốc này giống @media (max-width: 1120px) trong header.css.
     const mobileScreen = window.matchMedia("(max-width: 1120px)");
 
+    // Gắn href cho các link trong header theo bảng routes (HTML chỉ ghi data-header-route="search"...).
     header.querySelectorAll("[data-header-route]").forEach(link => {
         link.href = routes[link.dataset.headerRoute];
     });
     form.action = routes.search;
 
+    // Đóng mọi menu xổ xuống (thẻ details) trừ menu except, để mỗi lúc chỉ mở một menu.
     function closePanels(except) {
         panels.forEach(panel => {
             if (panel !== except) panel.open = false;
@@ -49,6 +51,8 @@
         return header.classList.contains("is-open");
     }
 
+    // Mở hoặc đóng menu thu gọn trên màn hình hẹp (từ 1120 px trở xuống): đổi lớp is-open, aria-expanded, nhãn của nút.
+    // inert làm phần menu đang ẩn không nhận click hay Tab. restoreFocus = true thì trả focus về nút Menu.
     function setMobileMenu(open, restoreFocus = false) {
         if (!menuButton) return;
         const expanded = mobileScreen.matches && open;
@@ -62,6 +66,7 @@
         if (restoreFocus) menuButton.focus({ preventScroll: true });
     }
 
+    // Nút Menu bật/tắt menu. Khi cửa sổ đổi qua lại mốc 1120 px thì đóng menu để không kẹt ở trạng thái mở.
     function initResponsiveMenu() {
         if (!menuButton) return;
         menuButton.addEventListener("click", () => {
@@ -84,6 +89,7 @@
         status.hidden = false;
     }
 
+    // Cập nhật aria-expanded của dòng summary theo trạng thái mở của thẻ details.
     function syncPanel(panel) {
         const summary = panel.querySelector("summary");
         summary.setAttribute("aria-expanded", String(panel.open));
@@ -92,6 +98,8 @@
         }
     }
 
+    // Gắn sự kiện cho các menu xổ xuống: mở menu này thì đóng menu khác; bấm ra ngoài header thì đóng hết;
+    // phím Esc đóng menu đang mở và trả focus về tiêu đề menu.
     function initHeaderDropdowns() {
         panels.forEach(panel => {
             syncPanel(panel);
@@ -146,6 +154,7 @@
         });
     }
 
+    // Ô tìm nhanh: chặn gửi khi rỗng và hiện thông báo của trình duyệt (setCustomValidity + reportValidity).
     function initHeaderSearch() {
         input.addEventListener("input", () => input.setCustomValidity(""));
         form.addEventListener("submit", event => {
@@ -159,6 +168,8 @@
         });
     }
 
+    // Đổi header theo trạng thái đăng nhập: thành viên thấy "Góc của tôi", khách thấy Đăng nhập / Đăng ký.
+    // Nếu phần tử đang focus vừa bị ẩn thì chuyển focus sang nút thích hợp, tránh mất focus khi dùng bàn phím.
     function updateHeaderAuth(user) {
         const isMember = Boolean(user);
         const focused = document.activeElement;
@@ -182,6 +193,8 @@
     initHeaderDropdowns();
     initHeaderSearch();
 
+    // Bấm "Đăng tải công thức": khách phải đăng nhập trước. requireLogin() mở popup và chờ;
+    // đăng nhập xong mới chuyển trang, đóng popup thì ở lại trang hiện tại.
     let uploadNavigationPending = false;
     header.addEventListener("click", async event => {
         const uploadLink = event.target.closest('a[data-header-route="upload"]');
@@ -206,6 +219,8 @@
     });
 
     header.addEventListener("click", event => {
+        // Header không tự mở popup mà phát sự kiện tuỳ biến (CustomEvent) cho phần phụ trách xử lý:
+        // nomnom:auth-request cho đăng nhập / đăng ký / đăng xuất (auth.js nhận), nomnom:navigation-request cho các nút còn lại.
         const control = event.target.closest("[data-auth-action], [data-header-action]");
         if (!control) return;
         if (isMobileMenuOpen()) setMobileMenu(false, true);
@@ -216,11 +231,14 @@
         });
         status.hidden = true;
         // preventDefault() trong listener nghĩa là phần phụ trách đã nhận xử lý.
+        // dispatchEvent trả về false nếu có nơi gọi preventDefault(), tức là đã có phần nhận xử lý.
+        // Trả về true nghĩa là chưa ai xử lý: hiện thông báo chờ tích hợp.
         if (document.dispatchEvent(request)) {
             showStatus(`Chức năng “${control.textContent.trim()}” đang chờ tích hợp.`);
         }
     });
 
+    // auth.js phát sự kiện này khi đăng nhập hoặc đăng xuất; header cập nhật nút theo người dùng mới.
     document.addEventListener("nomnom:auth-change", event => {
         if (event.detail && Object.hasOwn(event.detail, "user")) {
             updateHeaderAuth(event.detail.user);
@@ -239,6 +257,7 @@
         if (navTargets[target]) {
             event.preventDefault();
             location.href = navTargets[target];
+        // "Gợi ý bất ngờ": lấy 50 món rồi chọn ngẫu nhiên một món để mở.
         } else if (target === "random") {
             event.preventDefault();
             window.NomNomStore.run("GET", "/recipes?limit=50")
@@ -264,6 +283,7 @@
     };
     const socials = { facebook: "https://www.facebook.com/", instagram: "https://www.instagram.com/",
         youtube: "https://www.youtube.com/", tiktok: "https://www.tiktok.com/" };
+    // Footer viết link tạm href="#"; đoạn này gắn đích thật theo chữ của link. Link mạng xã hội mở ở tab mới.
     document.querySelectorAll('.site-footer a[href="#"]').forEach(a => {
         const text = a.textContent.trim().toLowerCase();
         if (footerLinks[text]) a.href = footerLinks[text];

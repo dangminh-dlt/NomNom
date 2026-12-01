@@ -1,6 +1,11 @@
+/* Bộ chọn nguyên liệu cho trang Đăng tải công thức. Đây là ES module: upload.js nạp bằng
+// import { createIngredientPicker } from "/js/pages/ingredient-picker.js".
+// Người dùng gõ để tìm nguyên liệu, chọn từ danh sách gợi ý, rồi nhập số lượng và đơn vị cho từng dòng. */
+// MAX_SUGGESTIONS: số gợi ý tối đa. instanceCount: đếm số bộ chọn trên trang để tạo id không trùng.
 const MAX_SUGGESTIONS = 12;
 let instanceCount = 0;
 
+// Bỏ dấu tiếng Việt và chữ hoa để tìm "thit bo" vẫn ra "Thịt bò".
 // Dùng hàm escape chung của data.js để không có nhiều bản riêng.
 const escapeHTML = window.NomNom.esc;
 
@@ -28,12 +33,15 @@ async function loadCatalog() {
   return { ingredients: data.items || [], units };
 }
 
+// Đổi chữ trong ô số lượng thành số; ô trống hoặc không phải số thì trả về null.
 function toQty(value) {
   if (value === "" || value == null) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
 
+// Tạo bộ chọn trong phần tử root. options.onChange được gọi mỗi khi danh sách nguyên liệu thay đổi.
+// Trả về object có getItems, setItems, clear, destroy để upload.js đọc và ghi dữ liệu.
 export async function createIngredientPicker(root, options = {}) {
   if (!root) throw new Error("createIngredientPicker: thiếu element gốc");
 
@@ -45,10 +53,12 @@ export async function createIngredientPicker(root, options = {}) {
   try {
     ({ ingredients, units } = await loadCatalog());
   } catch (error) {
+    // Không tải được danh mục (thường do mở file trực tiếp bằng file://): hiện lỗi trong khung và dừng.
     root.innerHTML = `<p class="ingredient-picker__error">Không tải được dữ liệu nguyên liệu. Hãy mở trang qua một web server (không mở trực tiếp bằng file://).</p>`;
     throw error;
   }
 
+  // Ghép tên và các tên gọi khác (aliases) rồi bỏ dấu một lần, để lúc gõ chỉ cần so chuỗi.
   ingredients.forEach((ingredient) => {
     ingredient.searchText = normalize(
       [ingredient.name].concat(ingredient.aliases || []).join(" ")
@@ -61,6 +71,8 @@ export async function createIngredientPicker(root, options = {}) {
   const instanceId = "ip-" + (++instanceCount);
 
   root.classList.add("ingredient-picker");
+  // Khung bộ chọn: ô tìm kiểu combobox (role, aria-expanded, aria-controls cho trình đọc màn hình),
+  // danh sách gợi ý (listbox) và bảng các nguyên liệu đã chọn (sheet).
   root.innerHTML =
     `<div class="ingredient-picker__combobox">
       <div class="ingredient-picker__search">
@@ -89,6 +101,8 @@ export async function createIngredientPicker(root, options = {}) {
     });
   }
 
+  // Đơn vị được phép của một nguyên liệu: lấy danh sách riêng nếu có, không thì lấy mọi đơn vị cùng loại
+  // (khối lượng: g, kg; thể tích: ml, lít; đếm: quả, củ...).
   function allowedUnits(ingredient) {
     if (!ingredient) return [];
     if (Array.isArray(ingredient.units) && ingredient.units.length > 0) {
@@ -109,6 +123,7 @@ export async function createIngredientPicker(root, options = {}) {
     return ingredient ? ingredient.name : item.ingredientId;
   }
 
+  // Vẽ lại các viên tên đã chọn và bảng số lượng, rồi đóng danh sách gợi ý.
   function render() {
     renderPills();
     renderRows();
@@ -145,6 +160,7 @@ export async function createIngredientPicker(root, options = {}) {
     }).join("");
   }
 
+  // Lọc nguyên liệu chưa chọn và có chứa chữ đang gõ, tối đa MAX_SUGGESTIONS mục.
   function renderSuggestions() {
     const query = normalize(els.input.value); //value entered into the search box
     const chosenIds = items.map((item) => { return item.ingredientId; });
@@ -188,6 +204,8 @@ export async function createIngredientPicker(root, options = {}) {
     });
   }
 
+  // Nạp danh sách có sẵn (ví dụ từ bản nháp hoặc công thức mẫu). Bỏ nguyên liệu không có trong danh mục;
+  // đơn vị không hợp lệ thì dùng đơn vị mặc định.
   function setItems(nextItems) {
     items = [];
 
@@ -209,6 +227,7 @@ export async function createIngredientPicker(root, options = {}) {
     setItems([]);
   }
 
+  // Báo cho trang đăng tải biết danh sách đã đổi.
   function emit() {
     onChange(getItems());
   }
@@ -233,6 +252,8 @@ export async function createIngredientPicker(root, options = {}) {
   els.input.addEventListener("input", renderSuggestions);
   els.input.addEventListener("focus", renderSuggestions);
 
+  // isComposing: bỏ qua lúc đang gõ dấu bằng bộ gõ (Unikey...). Enter chỉ thêm khi còn đúng một gợi ý;
+  // Backspace trong ô trống xoá nguyên liệu cuối cùng.
   els.input.addEventListener("keydown", (event) => {
     if (event.isComposing) return;
 
@@ -252,6 +273,7 @@ export async function createIngredientPicker(root, options = {}) {
     }
   });
   
+  // Dùng pointerdown thay cho click để chọn được trước khi ô nhập mất focus làm đóng danh sách.
   els.list.addEventListener("pointerdown", (event) => {
     const option = event.target.closest("[data-option]");
     if(!option) return;
@@ -266,6 +288,7 @@ export async function createIngredientPicker(root, options = {}) {
     els.input.focus();
   });
   
+  // Ủy quyền sự kiện (event delegation): một listener trên cả bảng xử lý ô số lượng của mọi dòng.
   els.sheet.addEventListener("input", (event) => {
     const input = event.target.closest('[data-field="qty"]');
     if (!input) return;
@@ -289,6 +312,7 @@ export async function createIngredientPicker(root, options = {}) {
     els.input.focus();
   });
 
+  // Bấm ra ngoài bộ chọn thì đóng danh sách gợi ý.
   function handleOutsidePointerDown(event) {
     if (!root.contains(event.target)) closeList();
   }
