@@ -640,10 +640,9 @@ module.exports = function (app) {
         const have = new Set((rec.tags || []).map((tag) => norm(tag)));
         for (const group of groups) if (!group.some((tag) => have.has(tag))) return false;
       }
-      // Lưu ý: bộ lọc "Dưới 30 phút" gửi maxTime=30, điều kiện này vẫn giữ món đúng 30 phút.
-      // Muốn đúng nghĩa "dưới" thì đổi thành rec.time >= maxTime (tương tự cho giá ở dòng sau).
-      if (maxTime !== null && rec.time > maxTime) return false;
-      if (maxPrice !== null && rec.price > maxPrice) return false;
+      // Nhãn "Dưới 30 phút" / "Dưới 30.000đ" nghĩa là nhỏ hơn hẳn ngưỡng: món đúng bằng ngưỡng cũng bị loại (>=).
+      if (maxTime !== null && rec.time >= maxTime) return false;
+      if (maxPrice !== null && rec.price >= maxPrice) return false;
       if (terms.length) {
         const texts = modelLib.searchTexts(rec);
         for (const term of terms) if (term.accent ? !texts.accent.includes(term.a) : !texts.plain.includes(term.p)) return false;
