@@ -54,7 +54,7 @@ Mã nguồn NomNom được tổ chức theo **kiến trúc phân lớp kết h�
 | `api/` | Hàm Serverless trên Vercel xác minh đăng nhập Google (`api/auth/google.js`) | [api/README.md](api/README.md) |
 | `data/`, `images/`, `fonts/`, `tests/` | Dữ liệu mẫu JSON, hình ảnh, phông chữ Inter và bộ kiểm thử tự động | [STRUCTURE.md](STRUCTURE.md) |
 
-Xem sơ đồ kiến trúc đầy đủ và bảng **Tìm code theo thao tác** tại [STRUCTURE.md](STRUCTURE.md).
+Xem sơ đồ kiến trúc đầy đủ và bảng **Tìm code theo thao tác** tại [STRUCTURE.md](STRUCTURE.md); xem phân công phụ trách tệp và trọng tâm vấn đáp cá nhân tại [OWNERSHIP.md](OWNERSHIP.md).
 
 ## 👥 Thành viên nhóm
 

@@ -27,7 +27,8 @@ flowchart LR
 ```text
 NomNom/
 ├── index.html, about.html, contact.html, 404.html     # Các trang gốc và trang lỗi
-├── README.md, STRUCTURE.md, robots.txt, sitemap.xml   # Tài liệu và cấu hình SEO
+├── README.md, STRUCTURE.md, OWNERSHIP.md              # Tài liệu dự án, kiến trúc và phân công phụ trách tệp
+├── robots.txt, sitemap.xml                            # Cấu hình SEO cho công cụ tìm kiếm
 ├── package.json, package-lock.json, vercel.json       # Phụ thuộc Node.js và cấu hình Vercel
 ├── .env.example, .gitignore                           # Mẫu biến môi trường và quy tắc Git
 ├── pages/                                             # Các trang HTML con (giữ nguyên URL /pages/*.html)
@@ -98,7 +99,7 @@ NomNom/
 | `about.html` | Trang Về chúng tôi: câu chuyện, hướng dẫn sử dụng (`#huong-dan`), câu hỏi thường gặp (`#faq`) và liên kết tới trang Liên hệ. |
 | `contact.html` | Trang Liên hệ (dùng `styles/pages/about.css` và `scripts/pages/contact.js`). |
 | `404.html` | Trang báo lỗi khi địa chỉ không tồn tại (Vercel tự dùng tệp này). |
-| `README.md`, `STRUCTURE.md` | Tổng quan dự án, hướng dẫn chạy cục bộ và tài liệu kiến trúc thư mục. |
+| `README.md`, `STRUCTURE.md`, `OWNERSHIP.md` | Tổng quan dự án, tài liệu kiến trúc thư mục và bảng phân công phụ trách tệp phục vụ bảo trì & vấn đáp cá nhân. |
 | `package.json`, `package-lock.json` | Phụ thuộc `google-auth-library` và các lệnh `npm run dev`, `npm test`. |
 | `.env.example`, `vercel.json` | Mẫu cấu hình `GOOGLE_CLIENT_ID` và cấu hình triển khai tĩnh + Node.js Function trên Vercel. |
 | `robots.txt`, `sitemap.xml` | Chỉ dẫn thu thập dữ liệu SEO (chặn `pages/account/`). |
@@ -120,6 +121,32 @@ NomNom/
 
 - `images/`: gồm `logo.png`, `favicon.png`, ảnh banner trang chủ (`banner1.avif`, `banner2.jpg`, `banner3.jpg`), `icons/`, `backgrounds/`, `about/`, `account/`, `dishes/`, `recipes/` (ảnh từng bước theo món và `community/`), `ingredients/` (154 ảnh nguyên liệu kèm `CREDITS.md`).
 - `fonts/`: `inter-variable.woff2` (phông chữ Inter biến thể đã cắt gọn) và giấy phép `OFL.txt`.
+
+## Phân công phụ trách thư mục và tệp (Vấn đáp cá nhân)
+
+Bảng dưới đây ánh xạ trực tiếp **thành viên chịu trách nhiệm chính** cho từng thư mục và tệp trong dự án (đối chiếu từ bảng phân công nhóm và lịch sử Git), giúp giảng viên và các thành viên tra cứu nhanh phạm vi chịu trách nhiệm khi bảo trì và vấn đáp cá nhân. Xem hướng dẫn ôn tập chi tiết theo 4 dạng câu hỏi vấn đáp (giải thích mã, nguyên lý hoạt động, lý do kỹ thuật, bài thực hành chỉnh sửa) tại [`OWNERSHIP.md`](OWNERSHIP.md).
+
+### Phân chia theo thành viên
+
+| Thành viên (MSSV) | Chức năng phụ trách | Thư mục & tệp chịu trách nhiệm chính | Tệp phối hợp / API liên quan |
+| --- | --- | --- | --- |
+| **Võ Thị Thanh Thư** (`23521547`) | Nấu theo nguyên liệu tủ lạnh & trang kết quả | `pages/fridge.html`, `pages/fridge-results.html`, `styles/pages/fridge.css`, `scripts/pages/fridge.js` | `components/filter/`, `components/pager/`, `components/fridge-filter/`, `GET /api/fridge` trong `services/store.js` |
+| **Đặng Lê Thanh Minh** (`24521051`) | Về chúng tôi, Liên hệ, Chính sách, 404, Góc của tôi & hạ tầng dùng chung | `about.html`, `contact.html`, `404.html`, `pages/policy.html`, `pages/account/*`, `styles/pages/{about,account,policy,not-found}.css`, `styles/tokens.css`, `scripts/pages/{account,contact}.js`, `components/back-to-top/`, `services/*`, `utils/*`, `data/db.json`, `vercel.json` | Toàn bộ 16 trang HTML (tích hợp dữ liệu, sửa lỗi, triển khai Vercel & tái cấu trúc) |
+| **Trương Tấn Phát** (`24521322`) | Danh mục món ăn & Kết quả tìm kiếm | `pages/category.html`, `pages/search.html`, `styles/pages/{category,search,listing}.css`, `scripts/pages/{category,search}.js`, `components/filter/`, `components/pager/` | `utils/listing.js`, `utils/fit-names.js`, `GET /api/recipes` & `GET /api/categories` trong `services/store.js` |
+| **Lê Hải Thạch** (`24521590`) | Trang chủ, Chi tiết công thức, Đăng tải công thức, So sánh giá nguyên liệu | `index.html`, `pages/{recipe,upload,ingredients}.html`, `styles/pages/{home,recipe,upload,ingredients}.css`, `scripts/pages/{home,recipe,upload,ingredients}.js`, `components/ingredient-picker/`, `components/fridge-filter/`, `data/nutrition.json` | `utils/listing.js`, `POST/GET/PATCH/DELETE /api/recipes`, `POST /api/uploads`, `GET /api/ingredients/compare`, `GET /api/leaderboard` trong `services/store.js` |
+| **Nguyễn Quốc Thịnh** (`24521695`) | Header, Footer, Đăng nhập, Đăng ký, Đăng nhập Google & kiểm thử xác thực | `components/header/`, `components/footer/`, `components/auth/`, `api/auth/google.js`, `scripts/dev.cjs`, `tests/google-auth.test.cjs`, `package.json`, `.env.example` | `utils/routes.js`, `routes/auth`, `lib/hash`, `lib/session` trong `services/store.js` |
+
+### Tra cứu nhanh theo thư mục gốc
+
+| Thư mục | Người phụ trách chính |
+| --- | --- |
+| `components/header/`, `components/footer/`, `components/auth/` | Nguyễn Quốc Thịnh |
+| `components/ingredient-picker/`, `components/fridge-filter/` | Lê Hải Thạch *(phối hợp Đặng Lê Thanh Minh)* |
+| `components/filter/`, `components/pager/` | Trương Tấn Phát *(phối hợp Võ Thị Thanh Thư)* |
+| `components/back-to-top/` | Đặng Lê Thanh Minh |
+| `services/`, `utils/`, `styles/tokens.css`, `pages/account/` | Đặng Lê Thanh Minh |
+| `api/`, `tests/`, `scripts/dev.cjs` | Nguyễn Quốc Thịnh *(phối hợp Đặng Lê Thanh Minh)* |
+| `pages/`, `styles/pages/`, `scripts/pages/` | Chia theo từng trang như bảng **Phân chia theo thành viên** ở trên |
 
 ## Quy ước viết mã, chú thích và làm việc nhóm
 
