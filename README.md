@@ -41,7 +41,20 @@ Chạy `npm test` để kiểm tra phần xác thực.
 
 ## Tổ chức thư mục
 
-Theo mục 5 của Hướng dẫn đồ án IE104 (trang 3–4), thư mục gốc có `css/`, `js/`, `images/`, `index.html`, `about.html`, `contact.html`, `README.md` và `.gitignore`. Xem [cây thư mục NomNom](STRUCTURE.md) để tra các trang, tài nguyên và tệp cấu hình khác.
+Mã nguồn NomNom được tổ chức theo **kiến trúc phân lớp kết hợp thành phần đồng vị trí (co-located components)** giúp dễ đọc, dễ bảo trì và triển khai trực tiếp trên Vercel mà không cần bước build:
+
+| Thư mục | Trách nhiệm | Tài liệu chi tiết |
+| --- | --- | --- |
+| `pages/` | Các trang HTML con (`category`, `search`, `recipe`, `upload`, `fridge`, `ingredients`, `account/`) | [pages/README.md](pages/README.md) |
+| `components/` | Component tái sử dụng gom chung `.css` + `.js` (`auth`, `header`, `footer`, `filter`, `fridge-filter`, `pager`, `back-to-top`, `ingredient-picker`) | [components/README.md](components/README.md) |
+| `services/` | Tầng dữ liệu cục bộ (`store.js`) và lớp truy cập API thống nhất (`data.js`) | [services/README.md](services/README.md) |
+| `utils/` | Tiện ích dùng chung: bảng đường dẫn tập trung (`routes.js`), thẻ món/phân trang (`listing.js`), co chữ (`fit-names.js`) | [utils/README.md](utils/README.md) |
+| `styles/` | Design tokens (`tokens.css`) và bảng kiểu riêng theo trang (`styles/pages/*.css`) | [styles/README.md](styles/README.md) |
+| `scripts/` | Bộ điều khiển JS theo từng trang (`scripts/pages/*.js`) và máy chủ chạy local (`dev.cjs`) | [scripts/README.md](scripts/README.md) |
+| `api/` | Hàm Serverless trên Vercel xác minh đăng nhập Google (`api/auth/google.js`) | [api/README.md](api/README.md) |
+| `data/`, `images/`, `fonts/`, `tests/` | Dữ liệu mẫu JSON, hình ảnh, phông chữ Inter và bộ kiểm thử tự động | [STRUCTURE.md](STRUCTURE.md) |
+
+Xem sơ đồ kiến trúc đầy đủ và bảng **Tìm code theo thao tác** tại [STRUCTURE.md](STRUCTURE.md).
 
 ## 👥 Thành viên nhóm
 
@@ -63,5 +76,5 @@ Nhóm: **11**
 - 💻 **Mã nguồn (GitHub, lịch sử đóng góp theo từng thành viên):** https://github.com/hcmuit-minhdang/NomNom
 - 🎨 **Thiết kế Figma:** https://www.figma.com/design/1XVDA0jnedoKuCL9rYodr7/IE104
 - 🗂️ **Quản lý công việc:** https://app.notion.com/p/IE104-NomNom-41c2218b6ea98086b85be6ce87b3a267
-- 🎬 **Video báo cáo và demo (YouTube, unlisted):**https://www.youtube.com/watch?v=xgjWWmRne1M
+- 🎬 **Video báo cáo và demo (YouTube, unlisted):** https://www.youtube.com/watch?v=xgjWWmRne1M
 

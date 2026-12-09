@@ -1,0 +1,24 @@
+/* Định dạng các trang Chính sách bảo mật và Điều khoản sử dụng cho NomNom: cột văn bản căn giữa rộng tối đa 860px, hộp lưu ý viền vàng và từng mục đóng khung viền đen kèm khoảng bù cuộn cho header dính. */
+
+/* ===== Nền trang và khung cột đọc văn bản ===== */
+
+/* Nền giấy kem ấm giảm mỏi mắt khi đọc các trang điều khoản dài. */
+body { margin: 0; background: #f6f4ec; font-family: "Inter", system-ui, sans-serif; color: #292929; }
+/* Giới hạn độ rộng tối đa 860px và giãn dòng 1.7 để tối ưu trải nghiệm đọc dài. */
+.policy { width: min(860px, 100% - 48px); margin: 40px auto 72px; line-height: 1.7; }
+/* Đường dẫn điều hướng (breadcrumb) nhỏ gọn phía trên tiêu đề chính. */
+.policy__crumb { font-size: 14px; color: #666; margin-bottom: 12px; }
+.policy__crumb a { color: inherit; }
+
+/* ===== Tiêu đề, hộp ghi chú và từng khối điều khoản ===== */
+
+.policy h1 { font-size: clamp(28px, 3.2vw, 44px); margin: 0 0 12px; }
+/* Khối tóm tắt/lưu ý quan trọng nhấn bằng vạch dọc vàng thương hiệu bên trái. */
+.policy__note { background: #fff; border-left: 6px solid #FBC41B; padding: 14px 18px; margin: 0 0 28px; }
+/* Mỗi điều khoản đặt trong thẻ nền trắng viền đen; scroll-margin-top: 130px tránh bị header dính che khi nhảy neo. */
+.policy section { background: #fff; border: 2px solid #292929; padding: 20px 28px; margin: 0 0 24px; scroll-margin-top: 130px; }
+/* Tiêu đề từng mục có gạch chân vàng 4px ôm sát bề rộng chữ. */
+.policy h2 { margin: 0 0 10px; font-size: clamp(20px, 2vw, 28px); border-bottom: 4px solid #FBC41B; display: inline-block; padding-bottom: 4px; }
+.policy ul { margin: 12px 0 0; padding-left: 22px; }
+.policy li { margin: 6px 0; }
+.policy code { background: #f1efe6; padding: 1px 6px; border-radius: 3px; }

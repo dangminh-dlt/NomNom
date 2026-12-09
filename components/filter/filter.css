@@ -1,0 +1,314 @@
+/* Định dạng thanh bộ lọc dọc dùng chung cho NomNom (trang Danh mục món ăn và Công thức theo tủ lạnh): khung dính (sticky), nhóm bộ lọc đóng/mở (accordion), checkbox tùy biến, ô nhập nguyên liệu khác kèm gợi ý và mở rộng tỷ lệ ở màn hình rộng (>= 1400px). */
+
+/* ===== Khung thanh bộ lọc dính và tiêu đề ===== */
+
+/* Cố định cột bộ lọc dính dưới thanh header khi cuộn danh sách món ăn. */
+.filter-sidebar {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Tiêu đề in hoa đậm nổi bật ở đầu thanh bộ lọc. */
+.filter-sidebar__title {
+    margin: 0 0 16px;
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+/* Danh sách các nhóm tiêu chí lọc xếp dọc với khoảng cách đều nhau. */
+.filter-sidebar__groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* ===== Nhóm lọc đóng/mở (accordion) và trạng thái ===== */
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Nút tiêu đề mở/đóng nhóm lọc; dùng padding ngang 2.2em để chừa chỗ cho mũi tên bên phải mà chữ vẫn ở giữa. */
+.filter-group__trigger {
+    position: relative;
+    width: 100%;
+    padding: 0.75em 2.2em;
+    border: 2px solid #1a1a1a;
+    background-color: #ffffff;
+    color: #000000;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Mũi tên tam giác chỉ báo trạng thái đóng/mở của nhóm lọc. */
+.filter-group__trigger::after {
+    content: "▼";
+    position: absolute;
+    right: 12px;
+    font-size: 0.72rem;
+    color: #292929;
+    transition: transform 0.3s ease;
+}
+
+.filter-group__trigger:hover {
+    background-color: #FBC41B;
+    transform: translate(-0.06em, -0.06em);
+    box-shadow: 0.2em 0.2em 0 #292929;
+}
+
+.filter-group__trigger:active {
+    transform: scale(0.98);
+    box-shadow: none;
+}
+
+/* Trạng thái đang mở (.is-open) hoặc có mục đã chọn (:has(input:checked)) được tô nền vàng để người dùng dễ nhận biết. */
+.filter-group.is-open .filter-group__trigger {
+    background-color: #FBC41B;
+    box-shadow: 0.18em 0.18em 0 #292929;
+}
+
+.filter-group:has(input:checked) .filter-group__trigger {
+    background-color: #FBC41B;
+}
+
+/* Xoay mũi tên 180 độ hướng lên trên khi bảng tùy chọn đang mở. */
+.filter-group.is-open .filter-group__trigger::after {
+    transform: rotate(180deg);
+}
+
+/* Bảng tùy chọn ẩn mặc định, bỏ viền trên để nối liền khối với nút tiêu đề phía trên. */
+.filter-group__panel {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 12px;
+    background-color: #fffdf5;
+    border: 2px solid #1a1a1a;
+    border-top: none;
+    box-shadow: 0.18em 0.18em 0 #292929;
+}
+
+.filter-group.is-open .filter-group__panel {
+    display: flex;
+}
+
+.filter-group__panel label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Checkbox tùy biến bằng appearance: none để đồng bộ phong cách viền vuông và lõi vàng của NomNom. */
+.filter-group__panel input[type="checkbox"] {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 2.5px solid #3a3a3a;
+    background-color: #ffffff;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-group__panel input[type="checkbox"]:hover {
+    border-color: #FBC41B;
+}
+
+.filter-group__panel input[type="checkbox"]:checked {
+    background-color: #FBC41B;
+    box-shadow: inset 0 0 0 3px #ffffff;
+}
+
+/* ===== Gợi ý, nút áp dụng và đặt lại bộ lọc ===== */
+
+/* Dòng gợi ý dưới tiêu đề BỘ LỌC. */
+.filter-sidebar__hint {
+    margin: -6px 0 16px;
+    font-size: 0.9rem;
+    color: #555555;
+}
+
+/* Nút gửi bộ lọc: chọn xong mới tìm một lần, tránh gửi request sau mỗi lần tick */
+.filter-sidebar__submit {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 0.85em 0.5em;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #000000;
+    background-color: #FBC41B;
+    border: 2px solid #000000;
+    box-shadow: 4px 4px 0 #000000;
+    cursor: pointer;
+}
+.filter-sidebar__submit:hover {
+    background-color: #ffd54a;
+}
+.filter-sidebar__submit:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #000000;
+}
+
+/* Liên kết/nút "Xóa bộ lọc" và "Bỏ chọn tất cả" */
+.filter-sidebar .filter-sidebar__reset {
+    display: block;
+    width: fit-content;
+    margin: 16px auto 0;
+    padding: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #292929;
+    background: none;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+}
+.filter-sidebar .filter-sidebar__reset:hover {
+    text-decoration: none;
+}
+
+/* Nút và ô nhập trong bộ lọc dùng đúng font của trang (nút HTML mặc định không kế thừa font, gây lỗi chữ ở trang tủ lạnh) */
+.filter-sidebar button,
+.filter-sidebar input {
+    font-family: "Inter", sans-serif;
+}
+
+/* ===== Ô nhập nguyên liệu khác kèm danh sách gợi ý ===== */
+
+/* Khung bọc ô nhập nguyên liệu tự gõ (position: relative để neo hộp gợi ý ngay bên dưới). */
+.filter-other {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+}
+.filter-other[hidden] {
+    display: none;
+}
+.filter-other__input {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    color: #1a1a1a;
+    background-color: #ffffff;
+    border: 2px solid #1a1a1a;
+}
+.filter-other__input:focus {
+    outline: none;
+    border-color: #FBC41B;
+    box-shadow: 0.15em 0.15em 0 #1a1a1a;
+}
+.filter-other__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* Thẻ nguyên liệu đã thêm: bấm để xóa */
+.filter-other__list button {
+    padding: 3px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #000000;
+    background-color: #FBC41B;
+    border: 2px solid #1a1a1a;
+    cursor: pointer;
+}
+.filter-other__list button::after {
+    content: " ×";
+}
+.filter-other__list button:hover {
+    background-color: #ffd54a;
+}
+
+/* Danh sách gợi ý gọn (z-index: 5 nổi trên các mục phía dưới): tối đa khoảng 6 dòng, có thanh cuộn khi dài. */
+.filter-other__suggest {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    max-height: 168px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    background-color: #ffffff;
+    border: 2px solid #1a1a1a;
+    box-shadow: 0.15em 0.15em 0 #1a1a1a;
+}
+.filter-other__suggest[hidden] {
+    display: none;
+}
+.filter-other__suggest li {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    cursor: pointer;
+}
+.filter-other__suggest li:hover,
+.filter-other__suggest li.is-active {
+    background-color: #FBC41B;
+}
+
+/* ===== Điểm ngắt responsive cho màn hình rộng (>= 1400px) ===== */
+
+/* Màn hình rộng: bộ lọc to hơn như Figma (nút ~274x73, chữ 25px, viền 3px #484848). */
+@media (min-width: 1400px) {
+    .filter-sidebar__title {
+        font-size: 2.39rem;
+    }
+    .filter-sidebar__groups {
+        gap: 25px;
+    }
+    .filter-group__trigger {
+        border: 3px solid #484848;
+        font-size: 1.5625rem;
+        padding: 0.75em 1.4em;
+    }
+}
+/* Tăng biến bề rộng cột bộ lọc khớp lưới màn hình rộng 1920px. */
+@media (min-width: 1400px) {
+    :root { --filter-col: 274px; }
+}
+/* Đồng bộ độ đậm tiêu đề, nút mở nhóm và cỡ chữ tùy chọn trên desktop lớn. */
+@media (min-width: 1400px) {
+    .filter-sidebar__title { font-weight: 700; color: #272727; }
+    .filter-group__trigger { font-weight: 700; }
+    .filter-group__panel label { font-size: 18px; }
+}
+/* Tăng độ đậm chữ nhãn trong bảng lọc để rõ nét hơn ở kích thước lớn. */
+@media (min-width: 1400px) {
+    .filter-group__panel label { font-weight: 700; }
+}
+/* Canh lề trái sâu hơn cho danh sách checkbox trong panel bộ lọc màn hình rộng. */
+@media (min-width: 1400px) {
+    .filter-group__panel { padding-left: 35px; }
+}

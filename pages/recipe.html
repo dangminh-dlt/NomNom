@@ -1,39 +1,50 @@
 <!DOCTYPE html>
 <html lang="vi">
     <head>
+        <!-- Thiết lập cơ bản, tiêu đề trang và biểu tượng trang Chi tiết công thức. -->
         <meta charset="UTF-8" />
         <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0" />
         <title>Công thức | NomNom</title>
         <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/pages/recipe.css" />
+    <!-- CSS nền tảng (tokens) và bố cục riêng của trang chi tiết công thức. -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/pages/recipe.css" />
+        <!-- Kết nối trước Google Fonts và tải phông hiển thị Anton. -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"></noscript>
+        <!-- Siêu dữ liệu SEO và Open Graph (recipe.js cập nhật tiêu đề theo món đang xem). -->
         <meta name="description" content="Công thức nấu ăn trên NomNom." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NomNom" />
     <meta property="og:title" content="Công thức | NomNom" />
     <meta property="og:description" content="Công thức nấu ăn trên NomNom: nguyên liệu, các bước thực hiện, dinh dưỡng, chi phí, đánh giá và bình luận." />
-        <script src="/js/store.js" defer></script>
-        <script src="/js/data.js" defer></script>
-        <script src="/js/pages/recipe.js" defer></script>
+        <!-- Script lõi (defer): routes → store → data → recipe.js nạp và gắn dữ liệu chi tiết công thức. -->
+        <script src="/utils/routes.js" defer></script>
+        <script src="/services/store.js" defer></script>
+        <script src="/services/data.js" defer></script>
+        <script src="/scripts/pages/recipe.js" defer></script>
+            <!-- Tải trước phông Inter và tệp dữ liệu tĩnh db.json. -->
             <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
             <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-        <link rel="stylesheet" href="/css/components/footer.css">
-        <link rel="stylesheet" href="/css/components/login.css">
-        <link rel="stylesheet" href="/css/components/signup.css">
-        <script src="/js/components/header.js" defer></script>
-        <script src="/js/components/back-to-top.js" defer></script>
-    <script src="/js/components/fit-names.js" defer></script>
-        <script src="/js/components/auth.js" defer></script>
-        <script src="/js/components/login.js" defer></script>
-        <script src="/js/components/signup.js" defer></script>
+    <!-- CSS dùng chung cho header, footer và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+        <link rel="stylesheet" href="/components/footer/footer.css">
+        <link rel="stylesheet" href="/components/auth/login.css">
+        <link rel="stylesheet" href="/components/auth/signup.css">
+        <!-- Script component dùng chung (defer): header, back-to-top, fit-names và bộ xác thực auth. -->
+        <script src="/components/header/header.js" defer></script>
+        <script src="/components/back-to-top/back-to-top.js" defer></script>
+    <script src="/utils/fit-names.js" defer></script>
+        <script src="/components/auth/auth.js" defer></script>
+        <script src="/components/auth/login.js" defer></script>
+        <script src="/components/auth/signup.js" defer></script>
     </head>
     <body>
+        <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
         <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -132,10 +143,11 @@
         </div>
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
+        <!-- Nội dung chính trang Chi tiết công thức; recipe.js đọc ?id trên URL và gắn dữ liệu vào các phần tử [data-bind]. -->
         <main class="recipe-page">
             <div class="recipe-layout">
 
-                <!-- ================= NỘI DUNG CHÍNH ================= -->
+                <!-- Cột bài viết công thức chính gồm thông tin chung, mô tả, thẻ nguyên liệu/dinh dưỡng, các bước và bình luận. -->
                 <article class="recipe-article">
                     <nav class="breadcrumb" aria-label="Breadcrumb">
                         <a href="/pages/search.html">Công thức</a>
@@ -145,7 +157,7 @@
                         <a href="/pages/category.html" data-bind="subcategory"></a>
                     </nav>
 
-                    <!-- ---------- Thông tin chung ---------- -->
+                    <!-- Phần thông tin chung: tiêu đề, nhãn xác thực, điểm sao, tác giả, thời gian, chi phí và nút lưu/cải tiến. -->
                     <section class="recipe-intro" id="thong-tin-chung">
                         <h1 id="recipe-title" data-bind="title"></h1>
                         <!-- Nhãn xác thực + công thức gốc (recipe.js điền vào) -->
@@ -187,7 +199,7 @@
                         </div>
                     </section>
 
-                    <!-- ---------- Mô tả ---------- -->
+                    <!-- Phần mô tả món ăn, bộ sưu tập ảnh và trích dẫn đánh giá nổi bật (recipe.js nạp). -->
                     <section class="recipe-description-section" id="mo-ta">
                         <p class="recipe-description" data-bind="description"></p>
 
@@ -203,7 +215,7 @@
                         </blockquote>
                     </section>
 
-                    <!-- ---------- Thẻ công thức ---------- -->
+                    <!-- Thẻ công thức đầy đủ: chỉnh khẩu phần tự quy đổi định lượng, lưu/in món, nguyên liệu, tóm tắt bước và dinh dưỡng. -->
                     <section class="full-recipe-card" id="cong-thuc">
                         <h2 class="card__title-tag" data-bind="title"></h2>
                         <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="card__image" data-bind-src="cardImage" />
@@ -248,7 +260,7 @@
                                 <button type="button" class="card__button print-recipe-button">IN CÔNG THỨC</button>
                             </div>
 
-                            <!-- Nguyên liệu -->
+                            <!-- Danh sách nguyên liệu (#ingredient-list); recipe.js tự quy đổi định lượng theo khẩu phần. -->
                             <section class="card__section" id="nguyen-lieu">
                                 <div class="title ingredients-title">
                                     <h2 id="ingredients-label">NGUYÊN LIỆU</h2>
@@ -257,7 +269,7 @@
                                 <ul class="ingredient-list" id="ingredient-list"></ul>
                             </section>
 
-                            <!-- Hướng dẫn ngắn gọn -->
+                            <!-- Tóm tắt các bước thực hiện (#quick-step-list) do recipe.js nạp. -->
                             <section class="card__section" id="huong-dan-ngan-gon">
                                 <div class="title quick-guide-title">
                                     <h2 id="quick-guide-label">HƯỚNG DẪN NGẮN GỌN</h2>
@@ -266,7 +278,7 @@
                                 <ol class="quick-step-list" id="quick-step-list"></ol>
                             </section>
 
-                            <!-- Dinh dưỡng -->
+                            <!-- Bảng thông tin dinh dưỡng tham khảo (#nutrition-container) do recipe.js dựng. -->
                             <section class="card__section" id="dinh-duong">
                                 <div class="title nutrition-title">
                                     <h2 id="nutrition-label">DINH DƯỠNG</h2>
@@ -286,7 +298,7 @@
                         </div>
                     </section>
 
-                    <!-- ---------- Hướng dẫn cụ thể ---------- -->
+                    <!-- Hướng dẫn nấu chi tiết từng bước kèm ảnh minh họa (#steps-container) do recipe.js dựng. -->
                     <section class="detailed-guide" id="huong-dan-cu-the">
                         <div class="title detailed-guide-title">
                             <h2 id="detailed-guide-label">HƯỚNG DẪN CỤ THỂ</h2>
@@ -296,14 +308,14 @@
                         <div id="steps-container"></div>
                     </section>
 
-                    <!-- ---------- Công thức tương tự ---------- -->
+                    <!-- Gợi ý công thức tương tự cùng danh mục (#similar-recipes-container) do recipe.js nạp. -->
                     <section class="similar-recipes">
                         <h2 class="card__title-tag similar-title-tag">CÔNG THỨC TƯƠNG TỰ</h2>
                         <div class="similar-recipes__container" id="similar-recipes-container"></div>
                         <a href="/pages/search.html" class="similar-more-button view-more-button">XEM THÊM</a>
                     </section>
 
-                    <!-- ---------- Bình luận ---------- -->
+                    <!-- Khu vực đánh giá sao và bình luận; recipe.js xử lý gửi #review-form, sắp xếp và dựng #comment-list. -->
                     <section class="comment__section" id="binh-luan">
                         <form class="review-form" id="review-form" novalidate>
                             <img src="/images/avatar.jpg" alt="Bạn" class="review-avatar" id="review-avatar" />
@@ -340,7 +352,7 @@
                     </section>
                 </article>
 
-                <!-- ================= SIDEBAR TỔNG QUAN ================= -->
+                <!-- Cột mục lục nổi bên phải; recipe.js cập nhật trạng thái scrollspy và tự thêm các bước vào #toc-steps. -->
                 <aside class="recipe-sidebar">
                     <nav class="toc" aria-label="Tổng quan">
                         <p id="toc-label">TỔNG QUAN</p>
@@ -373,6 +385,7 @@
 
             </div>
         </main>
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -439,6 +452,7 @@
         </div>
     </footer>
 <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -488,6 +502,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

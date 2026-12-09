@@ -2,6 +2,7 @@
 <html lang="vi">
 
 <head>
+    <!-- Siêu dữ liệu SEO, Open Graph và biểu tượng trang chủ NomNom. -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NomNom | Công thức nấu ăn từ nguyên liệu trong tủ lạnh</title>
@@ -11,8 +12,11 @@
     <meta property="og:title" content="NomNom" />
     <meta property="og:description" content="NomNom - tìm công thức nấu ăn, nấu theo nguyên liệu trong tủ lạnh, so sánh giá nguyên liệu và chia sẻ món ngon của bạn." />
     <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/pages/home.css" />
-    <link rel="stylesheet" href="/css/components/fridge-filter.css" />
+    <!-- CSS nền tảng (tokens), bố cục trang chủ và hộp thoại bộ lọc tủ lạnh. -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/pages/home.css" />
+    <link rel="stylesheet" href="/components/fridge-filter/fridge-filter.css" />
+    <!-- Kết nối trước Google Fonts và tải trước phông chữ, ảnh banner, dữ liệu db.json. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -20,24 +24,29 @@
     <link rel="preload" as="image" href="/images/banner1.avif" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
     <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-    <link rel="stylesheet" href="/css/components/footer.css">
-    <script src="/js/store.js" defer></script>
-    <script src="/js/data.js" defer></script>
-    <script src="/js/pages/listing.js" defer></script>
-    <script src="/js/pages/home.js" defer></script>
-    <script src="/js/components/fridge-filter.js" defer></script>
-    <script src="/js/components/header.js" defer></script>
-    <script src="/js/components/back-to-top.js" defer></script>
-    <script src="/js/components/fit-names.js" defer></script>
-    <link rel="stylesheet" href="/css/components/login.css">
-    <link rel="stylesheet" href="/css/components/signup.css">
-    <script src="/js/components/auth.js" defer></script>
-    <script src="/js/components/login.js" defer></script>
-    <script src="/js/components/signup.js" defer></script>
+    <!-- CSS dùng chung cho thanh điều hướng và chân trang. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+    <link rel="stylesheet" href="/components/footer/footer.css">
+    <!-- Thứ tự tải JS (defer): routes → store → data → listing.js → home.js và các component dùng chung. -->
+    <script src="/utils/routes.js" defer></script>
+    <script src="/services/store.js" defer></script>
+    <script src="/services/data.js" defer></script>
+    <script src="/utils/listing.js" defer></script>
+    <script src="/scripts/pages/home.js" defer></script>
+    <script src="/components/fridge-filter/fridge-filter.js" defer></script>
+    <script src="/components/header/header.js" defer></script>
+    <script src="/components/back-to-top/back-to-top.js" defer></script>
+    <script src="/utils/fit-names.js" defer></script>
+    <!-- CSS và JS cho cặp hộp thoại xác thực (auth.js → login.js, signup.js). -->
+    <link rel="stylesheet" href="/components/auth/login.css">
+    <link rel="stylesheet" href="/components/auth/signup.css">
+    <script src="/components/auth/auth.js" defer></script>
+    <script src="/components/auth/login.js" defer></script>
+    <script src="/components/auth/signup.js" defer></script>
 </head>
 
 <body>
+    <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
     <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -136,8 +145,10 @@
         </div>
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
+    <!-- Nội dung chính trang chủ: banner trượt, tìm kiếm, danh mục, thịnh hành, bảng vinh danh, so sánh giá và món mới. -->
     <main>
         <h1 class="sr-only">NomNom - công thức nấu ăn từ nguyên liệu trong tủ lạnh</h1>
+        <!-- Khu vực hero: nút mở bộ lọc tủ lạnh (fridge-filter.js) và banner trượt dọc 3 ảnh (home.js). -->
         <section class="hero__section">
             <div class="fridge-filter-container">
                 <p id="fridge-filter-description">CÔNG THỨC THEO NGUYÊN LIỆU TỪ TỦ LẠNH CỦA BẠN</p>
@@ -156,6 +167,7 @@
                 </div>
             </div>
         </section>
+        <!-- Thanh tìm kiếm nhanh công thức theo từ khóa, gửi GET tới /pages/search.html. -->
         <div class="search-container">
             <p id="search-label">TÌM KIẾM</p>
             <form id="search-form" action="/pages/search.html" method="get">
@@ -163,12 +175,14 @@
                 <button type="submit" aria-label="Tìm"><img src="/images/icons/search-icon-thick.svg" alt=""></button>
             </form>
         </div>
+        <!-- Phân loại phổ biến; home.js tải danh sách danh mục từ NomNom.data và dựng lưới thẻ. -->
         <section class="category-section">
             <p id="category-label">PHÂN LOẠI PHỔ BIẾN</p>
             <div class="category-container">
                 <p class="home-loading" data-home-status>Đang tải danh mục...</p>
             </div>
         </section>
+        <!-- Bố cục 2 cột: công thức thịnh hành (home.js + listing.js) bên trái và cột phụ bên phải. -->
         <section class="combinator">
             <div class="popular-recipes-section">
                 <div class="title popular-recipes-title">
@@ -183,7 +197,9 @@
             <a href="/pages/category.html?sort=rating" class="view-more-button popular-more-button">XEM THÊM</a>
             <div class="section-divider"></div>
             <div class="side-column">
+                <!-- Cột phụ gồm bảng vinh danh thành viên đóng góp và khối kêu gọi đăng ký. -->
                 <aside class="side-bar">
+                    <!-- Bảng vinh danh 3 hạng mục nổi bật; home.js nạp dữ liệu thật và gỡ trạng thái is-loading. -->
                     <section class="leaderboard-section">
                         <p id="leaderboard-label">BẢNG VINH DANH</p>
                         <!-- Nội dung điền bằng home.js khi tải xong (is-loading: ẩn tạm, giữ chỗ để trang không bị nhảy) -->
@@ -227,6 +243,7 @@
                             </div>
                         </div>
                     </section>
+                    <!-- Khối kêu gọi đăng ký/đăng nhập; nút gắn data-auth-open để auth.js mở popup tương ứng. -->
                     <section class="cta__sign-up">
                         <p>BẠN MUỐN ĐĂNG TẢI CÔNG THỨC?</p>
                         <button class="cta__sign-up-button" type="button" data-auth-open="signup">ĐĂNG KÝ NGAY!</button>
@@ -234,6 +251,7 @@
                 </aside>
             </div>
         </section>
+        <!-- Banner giới thiệu tính năng so sánh giá nguyên liệu giữa các siêu thị, dẫn tới /pages/ingredients.html. -->
         <section class="price-comparison-section">
             <p id="price-comparison-label">SO SÁNH GIÁ CẢ</p>
             <div class="price-comparison-banner">
@@ -253,6 +271,7 @@
                 </div>
             </div>
         </section>
+        <!-- Công thức mới từ cộng đồng; home.js nạp dữ liệu và dựng thẻ bằng tiện ích listing.js. -->
         <section class="new-community-recipe">
             <div class="title new-community-recipe__title">
                 <p id="new-community-recipe-label">CÔNG THỨC MỚI TỪ CỘNG ĐỒNG!</p>
@@ -263,11 +282,13 @@
             </div>
             <a href="/pages/category.html?sort=new" class="recipe-more-button view-more-button">Xem Thêm</a>
         </section>
+        <!-- Banner giới thiệu ngắn dẫn tới trang Về chúng tôi (/about.html). -->
         <div class="about-us-banner">
             <p class="about-us-description">BẠN MỚI ĐẾN? TÌM HIỂU VỀ BỌN MÌNH TẠI ĐÂY!</p>
             <a href="/about.html" class="about-us-button">ABOUT US</a>
         </div>
     </main>
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -333,7 +354,7 @@
             <a class="site-footer__legal-link site-footer__accessibility" href="/pages/policy.html#tiep-can">Hỗ trợ tiếp cận</a>
         </div>
     </footer>
-    <!-- OVERLAY TỦ LẠNH (Figma: FILTER 1) – mở bằng nút "BỘ LỌC NGUYÊN LIỆU" -->
+    <!-- Hộp thoại bộ lọc tủ lạnh (Figma: FILTER 1); fridge-filter.js mở từ nút "BỘ LỌC NGUYÊN LIỆU" và chuyển sang /pages/fridge-results.html. -->
     <dialog class="fridge-dialog" id="fridge-dialog" aria-labelledby="fridge-title">
         <form class="fridge-dialog__panel" id="fridge-form" action="/pages/fridge-results.html" method="get">
             <h2 class="fridge-dialog__title" id="fridge-title">TỦ LẠNH</h2>
@@ -434,6 +455,7 @@
     </dialog>
 
     <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -483,6 +505,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
     <head>
+        <!-- Siêu dữ liệu SEO, Open Graph và biểu tượng trang Đăng tải công thức. -->
         <meta charset="UTF-8" />
         <meta
         name="viewport"
@@ -12,28 +13,37 @@
     <meta property="og:title" content="Đăng tải công thức | NomNom" />
     <meta property="og:description" content="Đăng tải công thức nấu ăn của bạn lên NomNom kèm ảnh món và ảnh từng bước." />
         <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/pages/upload.css" />
-        <link rel="stylesheet" href="/css/pages/ingredient-picker.css" />
+    <!-- CSS nền tảng (tokens), bố cục trang đăng tải và bộ chọn nguyên liệu (ingredient-picker.css). -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/pages/upload.css" />
+        <link rel="stylesheet" href="/components/ingredient-picker/ingredient-picker.css" />
+        <!-- Kết nối trước Google Fonts và tải phông hiển thị Anton. -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"></noscript>
-        <script src="/js/store.js" defer></script>
-        <script src="/js/data.js" defer></script>
+        <!-- Script lõi (defer): routes → store → data làm nền dữ liệu trước khi trang đăng tải chạy. -->
+        <script src="/utils/routes.js" defer></script>
+        <script src="/services/store.js" defer></script>
+        <script src="/services/data.js" defer></script>
+            <!-- Tải trước phông Inter và tệp dữ liệu tĩnh db.json. -->
             <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
             <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-        <link rel="stylesheet" href="/css/components/footer.css">
-        <link rel="stylesheet" href="/css/components/login.css">
-        <link rel="stylesheet" href="/css/components/signup.css">
-        <script src="/js/components/header.js" defer></script>
-        <script src="/js/components/back-to-top.js" defer></script>
-        <script src="/js/components/auth.js" defer></script>
-        <script src="/js/components/login.js" defer></script>
-        <script src="/js/components/signup.js" defer></script>
-        <script type="module" src="/js/pages/upload.js"></script>
+    <!-- CSS dùng chung cho header, footer và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+        <link rel="stylesheet" href="/components/footer/footer.css">
+        <link rel="stylesheet" href="/components/auth/login.css">
+        <link rel="stylesheet" href="/components/auth/signup.css">
+        <!-- Script component dùng chung (defer) và ES module upload.js điều khiển toàn bộ biểu mẫu đăng tải. -->
+        <script src="/components/header/header.js" defer></script>
+        <script src="/components/back-to-top/back-to-top.js" defer></script>
+        <script src="/components/auth/auth.js" defer></script>
+        <script src="/components/auth/login.js" defer></script>
+        <script src="/components/auth/signup.js" defer></script>
+        <script type="module" src="/scripts/pages/upload.js"></script>
     </head>
     <body>
+        <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
         <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -132,10 +142,11 @@
         </div>
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
+        <!-- Nội dung chính trang Đăng tải (ẩn mặc định cho đến khi upload.js xác nhận người dùng đã đăng nhập). -->
         <main class="recipe-page" hidden>
             <div class="recipe-layout">
 
-                <!-- ================= NỘI DUNG CHÍNH ================= -->
+                <!-- Biểu mẫu đăng tải/cải tiến công thức (#upload-form); upload.js kiểm tra dữ liệu, lưu nháp, nén ảnh và gửi qua NomNom.data. -->
                 <form class="upload-form" id="upload-form" novalidate>
                     <nav class="breadcrumb" aria-label="Breadcrumb">
                         <a href="/pages/search.html">Công thức</a>
@@ -143,7 +154,7 @@
                         <a href="/pages/upload.html">Upload</a>
                     </nav>
                 
-                    <!-- ---------- Thông tin chung ---------- -->
+                    <!-- Phần thông tin chung: chọn mẫu có sẵn, tên món, danh mục, vùng miền, chi phí, khẩu phần và thời gian nấu. -->
                     <section class="recipe-intro" id="thong-tin-chung">
                         <h1 id="upload-title">UPLOAD RECIPE</h1>
                         <div class="line divider"></div>
@@ -235,7 +246,7 @@
                             </div>
                         </div>
                     </section>
-                    <!-- ---------- Mô tả ---------- -->
+                    <!-- Phần mô tả món ăn và khu vực tải 1 đến 5 ảnh thư viện (#gallery-images, xem trước tại #gallery-previews). -->
                     <section class="recipe-description-section" id="mo-ta">
                         <div class="title recipe-description">
                             <h3 id="description-title">MÔ TẢ</h3>
@@ -256,12 +267,12 @@
                     </section>
 
 
-                    <!-- ---------- Thẻ công thức ---------- -->
+                    <!-- Thẻ chuẩn bị gồm bộ chọn nguyên liệu, hướng dẫn ngắn gọn và thông tin dinh dưỡng. -->
                     <section class="full-recipe-card" id="cong-thuc">
                         <h2 class="card__title-tag">CHUẨN BỊ</h2>
 
                         <div class="card__body">
-                        <!-- ---------- Nhập nguyên liệu ---------- -->
+                        <!-- Khu vực nhập nguyên liệu (#ingredient-picker); ingredient-picker.js gợi ý theo danh mục và thêm dòng vào #ingredient-list. -->
                         <section class="recipe-description-section" id="nguyen-lieu">
                             <div class="title recipe-description">
                                 <h3>NGUYÊN LIỆU</h3>
@@ -271,7 +282,7 @@
                             <ul class="ingredient-list" id="ingredient-list"></ul>
                         </section>
 
-                            <!-- Hướng dẫn ngắn gọn -->
+                            <!-- Danh sách bước tóm tắt (#quick-step-list), đồng bộ số lượng bước với phần Hướng dẫn cụ thể. -->
                             <section class="card__section" id="huong-dan-ngan-gon">
                                 <div class="title recipe-description">
                                     <h3>HƯỚNG DẪN NGẮN GỌN</h3>
@@ -293,7 +304,7 @@
                                 <ol class="quick-step-list" id="quick-step-list"></ol>
                             </section>
 
-                            <!-- Dinh dưỡng -->
+                            <!-- Khu vực nhập hoặc tự tính chỉ số dinh dưỡng mỗi khẩu phần từ /data/nutrition.json. -->
                             <section class="card__section" id="dinh-duong">
                                 <div class="title recipe-description">
                                     <h3>DINH DƯỠNG</h3>
@@ -340,7 +351,7 @@
                         </div>
                     </section>
 
-                    <!-- ---------- Hướng dẫn cụ thể ---------- -->
+                    <!-- Khu vực nhập chi tiết từng bước nấu kèm ảnh minh họa (#detailed-steps-container) do upload.js quản lý. -->
                     <section class="detailed-guide" id="huong-dan-cu-the">
                         <div class="title detailed-guide-title">
                             <h2 id="detailed-guide-label" class="detailed-guide__tag">HƯỚNG DẪN CỤ THỂ</h2>
@@ -362,7 +373,7 @@
                     </section>
 
                     <div class="line bottom-divider"></div>
-                    <!-- Xác thực công thức -->
+                    <!-- Xác nhận tự nấu thử, vùng hiển thị tiến trình tải lên và các nút đăng tải/lưu bản nháp. -->
                     <div class="verify-box">
                         <label class="verify-box__check" for="tested-input">
                             <input type="checkbox" id="tested-input" name="tested">
@@ -379,7 +390,7 @@
                     <button type="button" class="draft-clear" id="draft-clear" hidden>Xóa bản nháp</button>
                 </form>
 
-                <!-- ================= SIDEBAR TỔNG QUAN ================= -->
+                <!-- Cột mục lục nổi bên phải giúp nhảy nhanh tới từng phần biểu mẫu (scrollspy do upload.js cập nhật). -->
                 <aside class="recipe-sidebar">
                     <nav class="toc" aria-label="Tổng quan">
                         <p id="toc-label">TỔNG QUAN</p>
@@ -406,6 +417,7 @@
                 </aside>
             </div>
         </main>
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -472,6 +484,7 @@
         </div>
     </footer>
 <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -521,6 +534,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

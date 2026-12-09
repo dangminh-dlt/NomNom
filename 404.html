@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <!-- Siêu dữ liệu trang lỗi 404 (noindex để công cụ tìm kiếm không lập chỉ mục). -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Không tìm thấy trang | NomNom</title>
   <meta name="description" content="Trang bạn tìm không tồn tại trên NomNom.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="/images/favicon.png" />
-  <link rel="stylesheet" href="/css/pages/not-found.css">
+  <!-- CSS nền tảng (tokens) và bố cục tối giản riêng cho trang 404. -->
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/pages/not-found.css">
 </head>
 <body>
+  <!-- Thông báo không tìm thấy trang cùng liên kết quay về trang chủ. -->
   <main class="not-found">
     <h1 class="not-found__code">404</h1>
     <p class="not-found__text">Trang bạn tìm không tồn tại hoặc đã được chuyển đi.</p>

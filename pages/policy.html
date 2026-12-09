@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <!-- Siêu dữ liệu SEO, Open Graph và biểu tượng trang Chính sách và điều khoản. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chính sách &amp; điều khoản | NomNom</title>
@@ -10,22 +11,29 @@
     <meta property="og:title" content="Chính sách &amp; điều khoản | NomNom" />
     <meta property="og:description" content="Chính sách bảo mật, điều khoản sử dụng và cam kết tiếp cận của NomNom." />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/pages/policy.css">
+  <!-- CSS nền tảng (tokens) và bố cục trình bày văn bản trang chính sách. -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/pages/policy.css">
+  <!-- Tải trước phông Inter và tệp dữ liệu tĩnh db.json. -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
   <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-  <link rel="stylesheet" href="/css/components/footer.css">
-  <link rel="stylesheet" href="/css/components/login.css">
-  <link rel="stylesheet" href="/css/components/signup.css">
-  <script src="/js/store.js" defer></script>
-  <script src="/js/data.js" defer></script>
-  <script src="/js/components/header.js" defer></script>
-  <script src="/js/components/back-to-top.js" defer></script>
-  <script src="/js/components/auth.js" defer></script>
-  <script src="/js/components/login.js" defer></script>
-  <script src="/js/components/signup.js" defer></script>
+  <!-- CSS dùng chung cho header, footer và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+  <link rel="stylesheet" href="/components/footer/footer.css">
+  <link rel="stylesheet" href="/components/auth/login.css">
+  <link rel="stylesheet" href="/components/auth/signup.css">
+  <!-- Thứ tự tải JS (defer): routes → store → data → các component header, back-to-top và auth. -->
+  <script src="/utils/routes.js" defer></script>
+  <script src="/services/store.js" defer></script>
+  <script src="/services/data.js" defer></script>
+  <script src="/components/header/header.js" defer></script>
+  <script src="/components/back-to-top/back-to-top.js" defer></script>
+  <script src="/components/auth/auth.js" defer></script>
+  <script src="/components/auth/login.js" defer></script>
+  <script src="/components/auth/signup.js" defer></script>
 </head>
 <body>
+    <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
     <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -125,11 +133,13 @@
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
 
+  <!-- Nội dung tĩnh gồm 3 mục neo (#bao-mat, #dieu-khoan, #tiep-can) liên kết từ footer và hộp thoại đăng ký. -->
   <main class="policy">
     <nav class="policy__crumb" aria-label="Điều hướng"><a href="/">Trang chủ</a> / Chính sách</nav>
     <h1>Chính sách &amp; điều khoản</h1>
     <p class="policy__note">NomNom là sản phẩm học tập của môn IE104 (UIT). Nội dung dưới đây mô tả cách trang hoạt động trong phạm vi đồ án.</p>
 
+    <!-- Mục Chính sách bảo mật: phạm vi lưu dữ liệu trên localStorage và băm mật khẩu phía trình duyệt. -->
     <section id="bao-mat">
       <h2>Chính sách bảo mật</h2>
       <ul>
@@ -142,6 +152,7 @@
       </ul>
     </section>
 
+    <!-- Mục Điều khoản sử dụng: quy định đăng tải nội dung và phạm vi tham khảo giá nguyên liệu. -->
     <section id="dieu-khoan">
       <h2>Điều khoản sử dụng</h2>
       <ul>
@@ -152,6 +163,7 @@
       </ul>
     </section>
 
+    <!-- Mục Hỗ trợ tiếp cận: hỗ trợ bàn phím, thu phóng và kênh góp ý. -->
     <section id="tiep-can">
       <h2>Hỗ trợ tiếp cận</h2>
       <ul>
@@ -162,6 +174,7 @@
     </section>
   </main>
 
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -228,6 +241,7 @@
         </div>
     </footer>
     <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -277,6 +291,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

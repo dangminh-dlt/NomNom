@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+    <!-- Siêu dữ liệu SEO và Open Graph cho trang Kết quả tìm kiếm. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kết quả tìm kiếm | NomNom</title>
@@ -9,6 +10,7 @@
     <meta property="og:site_name" content="NomNom" />
     <meta property="og:title" content="NomNom - Kết quả tìm kiếm" />
     <meta property="og:description" content="Kết quả tìm kiếm công thức trên NomNom, lọc theo thời gian nấu, mức giá và độ phù hợp." />
+    <!-- Kết nối trước Google Fonts (phông Anton), biểu tượng trang và tải trước phông Inter, db.json. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -16,26 +18,30 @@
     <link rel="icon" type="image/png" href="/images/favicon.png" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
     <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-    <link rel="stylesheet" href="/css/components/footer.css">
-    <link rel="stylesheet" href="/css/pages/search.css">
-    <link rel="stylesheet" href="/css/pages/listing.css">
-    <link rel="stylesheet" href="/css/components/login.css">
-    <link rel="stylesheet" href="/css/components/signup.css">
-    <script src="/js/store.js" defer></script>
-    <script src="/js/data.js" defer></script>
-    <script src="/js/pages/listing.js" defer></script>
-    <script src="/js/pages/search.js" defer></script>
-    <script src="/js/components/header.js" defer></script>
-    <script src="/js/components/back-to-top.js" defer></script>
-    <script src="/js/components/fit-names.js" defer></script>
-    <script src="/js/components/auth.js" defer></script>
-    <script src="/js/components/login.js" defer></script>
-    <script src="/js/components/signup.js" defer></script>
+    <!-- CSS nền tảng (tokens), header, footer, bố cục trang tìm kiếm/listing và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/components/header/header.css">
+    <link rel="stylesheet" href="/components/footer/footer.css">
+    <link rel="stylesheet" href="/styles/pages/search.css">
+    <link rel="stylesheet" href="/styles/pages/listing.css">
+    <link rel="stylesheet" href="/components/auth/login.css">
+    <link rel="stylesheet" href="/components/auth/signup.css">
+    <!-- Thứ tự tải JS (defer): routes → store → data → listing.js → search.js → component dùng chung và auth. -->
+    <script src="/utils/routes.js" defer></script>
+    <script src="/services/store.js" defer></script>
+    <script src="/services/data.js" defer></script>
+    <script src="/utils/listing.js" defer></script>
+    <script src="/scripts/pages/search.js" defer></script>
+    <script src="/components/header/header.js" defer></script>
+    <script src="/components/back-to-top/back-to-top.js" defer></script>
+    <script src="/utils/fit-names.js" defer></script>
+    <script src="/components/auth/auth.js" defer></script>
+    <script src="/components/auth/login.js" defer></script>
+    <script src="/components/auth/signup.js" defer></script>
 </head>
 <body>
 
-    <!-- HEADER -->
+    <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
     <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -135,8 +141,9 @@
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
 
+    <!-- Nội dung chính trang Tìm kiếm; search.js đọc tham số ?q, ?maxTime, ?maxPrice, ?sort, ?page và gọi NomNom.data.get("/recipes"). -->
     <main>
-        <!-- BANNER-->
+        <!-- Banner tiêu đề kèm từ khóa đang tìm (#search-keyword-text) và biểu mẫu tìm kiếm lại (#search-page-form). -->
         <section class="search-hero-banner">
             <h1 class="search-hero-title">KẾT QUẢ TÌM KIẾM</h1>
             <p class="search-hero-subtitle">
@@ -148,6 +155,7 @@
             </form>
         </section>
 
+        <!-- Khu vực kết quả: thanh lọc thời gian/giá/sắp xếp, lưới công thức (#search-results-grid) và phân trang. -->
         <div class="search-results-main">
             <div class="result-toolbar">
                 <p class="result-toolbar__count" id="result-count" role="status" aria-live="polite">Đang tải...</p>
@@ -183,11 +191,12 @@
             <div class="recipes-grid-3" id="search-results-grid" aria-busy="true"></div>
             <p class="grid-message" id="grid-message" hidden></p>
 
-            <!-- PHÂN TRANG -->
+            <!-- Điều hướng phân trang (12 món mỗi trang); search.js và listing.js dựng nút trang. -->
             <nav class="pagination" id="pagination" aria-label="Phân trang"></nav>
         </div>
     </main>
 
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -254,6 +263,7 @@
         </div>
     </footer>
 <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -303,6 +313,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

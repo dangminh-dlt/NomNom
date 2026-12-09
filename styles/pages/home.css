@@ -1,0 +1,1657 @@
+
+
+
+/* Định dạng trang chủ (Home) cho NomNom: băng chuyền banner dọc kèm bộ lọc tủ lạnh, thanh tìm kiếm nhanh, lưới danh mục 8 cột, khối 2 cột Công thức thịnh hành - Bảng vinh danh - CTA đăng ký, banner So sánh giá nguyên liệu, Công thức mới từ cộng đồng, dải Giới thiệu (About Us), trạng thái skeleton và các điểm ngắt responsive (1400px, 1100px, 1024px, 1001px, 900px, 768px, 600px, 480px). */
+
+/* ===== Thiết lập chung và lớp nền hoa văn ===== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Lớp nền hoa văn trắng cố định phía sau nội dung (z-index: -1). */
+main::before {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: -1;
+    /* Nền hoa văn trắng: to gấp 2,4 lần bề rộng trang (co giãn theo bề rộng), lặp theo chiều dọc, độ mờ 0.5 */
+    background-image: url(/images/backgrounds/pattern-white.webp);
+    background-size: 240% auto;
+    background-position: top center;
+    background-repeat: repeat-y;
+    display: block;
+    height: 100%;
+    opacity: 0.5;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", sans-serif;
+    
+    background-color: rgb(242, 242, 228);
+}
+
+input,
+button {
+    font-family: inherit;
+}
+
+/* ===== Khối đầu trang (Hero): băng chuyền ảnh dọc và bộ lọc tủ lạnh ===== */
+
+/* Bố cục 2 cột ngang: băng chuyền banner bên trái và khối mở bộ lọc tủ lạnh bên phải. */
+.hero__section {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(24px, 4vw, 60px);
+    padding: 50px clamp(20px, 5vw, 80px);
+    min-height: 470px;
+}
+
+/* Khung cửa sổ cắt ẩn (overflow: hidden) chứa rãnh trượt ảnh dọc; min-width: 0 tránh ép tràn flex. */
+.banner__container {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 689px;
+    min-height: 300px;
+    overflow: hidden;
+    position: relative;
+}
+
+.banner__track {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.slide {
+  height: 100%;
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.slide--first {
+    background-image: url(/images/banner1.avif);
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.slide--second {
+    background-image: url(/images/banner2.jpg);
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.slide--third {
+    background-image: url(/images/banner3.jpg);
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.controls {
+    position: absolute;
+    align-items: center;
+    justify-content: space-between;
+    inset: 0%;
+    display: flex;
+    flex-direction: column;
+}
+
+.controls button {
+  cursor: pointer;
+  padding: 5px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  width: fit-content;
+  opacity: 0.5;
+  transition: all 0.3s ease;
+}
+
+.controls #up-button:hover, .controls #down-button:hover {
+    background-color:rgba(0, 0, 0, 0.40);
+    opacity: 1;
+    filter:brightness(1.2);
+}
+
+.controls #up-button:hover {
+    transform: translateY(-4%);
+}
+
+.controls #down-button:hover {
+    transform: translateY(4%);
+}
+
+/* Khối giới thiệu và nút mở hộp thoại bộ lọc tủ lạnh; dùng container-type: inline-size để chữ co giãn theo cqw. */
+.fridge-filter-container {
+    container-type: inline-size;
+    flex: 0 0 clamp(300px, 38%, 540px);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2cqw;
+    margin: 0;
+}
+
+#fridge-filter-description {
+    font-size: clamp(1.5rem, 10.5cqw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.fridge-filter-link {
+    font-size: clamp(1.4rem, 10.5cqw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    color: white;
+    -webkit-text-stroke: 0.1em #000000;
+    paint-order: stroke fill;
+    text-shadow: 0.1em 0.08em 0 #292929;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 3.2em;
+    padding: 0.5em 1.6em 0.5em 1em;
+    overflow-wrap: anywhere;
+
+    background-color: #FBC41B;
+    border: 2.5px solid black;
+    box-shadow: 0.2em 0.2em 0 #292929;
+    transition: all 0.3s ease;
+}
+
+.fridge-filter-link::after {
+    content: "";
+    position: absolute;
+    top: 0.35em;
+    right: 0.45em;
+    width: 1em;
+    height: 1em;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000000" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: transform 0.3s ease;
+}
+
+.fridge-filter-link:hover {
+  transform: translate(0.06em, -0.06em);
+}
+
+.fridge-filter-link:active {
+    transform: scale(0.98);
+}
+
+/* ===== Thanh tìm kiếm nhanh trên nền tối ===== */
+
+/* Dải tìm kiếm toàn chiều rộng nền đen than nằm ngay dưới khối Hero. */
+.search-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    background-color: #292929;
+    padding: 18px clamp(20px, 5vw, 184px);
+}
+
+#search-label {
+    flex: 0 0 auto;
+    background-color: #FBC41B;
+    color: #292929;
+    font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 12px 20px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+#search-form {
+    display: flex;
+    align-items: stretch;
+    flex-direction: row;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 1000px;
+}
+
+#search-form > input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background-color: #ffffff;
+    font-size: 1.2rem;
+    color: #1e293b;
+    padding: 8px 6px 8px 15px;
+    margin: 0;
+}
+
+#search-form > input::placeholder {
+    color: #94a3b8;
+}
+
+#search-form button {
+    background-color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+#search-form button:hover {
+    background-color: #FBC41B;
+}
+
+#search-form button:active {
+    img {transform: scale(0.9);};
+}
+
+/* ===== Điểm ngắt sớm cho khối Hero và thanh tìm kiếm (900px, 600px) ===== */
+
+/* Màn hình <= 900px: xếp dọc băng chuyền banner phía trên khối bộ lọc tủ lạnh. */
+@media (max-width: 900px) {
+    .hero__section {
+        flex-direction: column;
+        align-items: center;
+        min-height: 0;
+    }
+
+
+    .fridge-filter-container {
+        flex: none;
+        width: min(100%, 540px);
+        order: 2;
+    }
+}
+
+/* Điện thoại (<= 600px): xếp nhãn TÌM KIẾM lên trên thanh nhập liệu. */
+@media (max-width: 600px) {
+    .search-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #search-label {
+        text-align: center;
+    }
+
+    #search-form {
+        max-width: none;
+    }
+}
+
+/* ===== Mục Danh mục món ăn (lưới 8 cột) ===== */
+
+/* Khối chứa tiêu đề nổi và hàng 8 ô danh mục món ăn phổ biến. */
+.category-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px clamp(20px, 55vw, 80px);
+  gap: clamp(20px, 4vw, 40px);
+}
+
+#category-label {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    letter-spacing: 0.05em;
+    font-size: clamp(1.2rem, 2.4vw, 2rem);
+    font-weight: 900;
+    padding: 0.8em 1.6em;
+    background-color: #FBC41B;
+    color: white;
+    -webkit-text-stroke: 0.1em #000000;
+    paint-order: stroke fill;
+    text-shadow: 0.12em 0.08em 0 #292929;
+    border: 2px solid #000000;
+    box-shadow: 0.24em 0.24em 0 #292929;
+}
+
+.category-container {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 0.09fr); 
+    /* Canh theo đỉnh: ảnh các ô luôn thẳng hàng, tên dài xuống 2 dòng (Tráng miệng, Xem Thêm) không đẩy ảnh lên */
+    align-items: start;
+    justify-content: center;
+    gap: clamp(12px, 0.8vw, 40px);
+}
+
+.category-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6em;
+    font-size: clamp(0.8rem, 1.2vw, 1.4rem);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: #000000;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    color: #292929;
+}
+
+/* Ảnh danh mục luôn vuông: cover lấp kín khung 1:1 và cắt phần thừa. */
+.category-card img {
+    display: block;
+    box-sizing: border-box;
+    width: 90%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    transition: transform 0.4s ease;
+}
+
+.category-card:hover img {
+    transform: scale(0.95);
+}
+
+.category-more img {
+    object-fit: contain; /* icon mũi tên: giữ nguyên, không cắt */
+    background-color: #FBC41B;
+    padding: 22%;
+    border: 5px solid #292929;
+    border-radius: 0px;
+}
+
+.category-more img:active {
+    background-color: #dfa904;
+    transform: scale(0.9);
+}
+
+/* Tablet (<= 1100px) và điện thoại (<= 600px): rút gọn lưới danh mục xuống 4 cột rồi 2 cột. */
+@media (max-width: 1100px) {
+    .category-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .category-card {
+        font-size: clamp(0.9rem, 2vw, 1.3rem);
+    }
+}
+
+@media (max-width: 600px) {
+    .category-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ===== Bố cục 2 cột: Công thức thịnh hành và cột bên (Bảng vinh danh + CTA) ===== */
+
+/* Lưới 3 rãnh (trái 2fr | đường kẻ dọc | phải 1fr); bật inline-size để nút XEM THÊM co giãn theo khối. */
+.combinator {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto minmax(0, 1fr);   /* cột trái | vạch ngăn | cột phải */
+    padding: 0px 12vw;
+    align-items: stretch;
+    container-type: inline-size;   /* để nút 'XEM THÊM' co giãn theo bề rộng khối */
+}
+
+.popular-recipes-section {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    display: flex;
+    flex: 2.2 1 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.popular-recipes-container {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 45px 45px;
+}
+
+.popular-recipes-title {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 2vw;
+    margin-bottom: 2vw;
+    margin-top: 0.5vw;
+    justify-content: center;
+    align-items: center;
+}
+
+#popular-recipes-label {
+    font-size: 2.5em;
+    font-weight: 800;
+    display: inline-block;
+    width: fit-content;
+    white-space: nowrap;
+    margin: 0
+}
+
+.line {
+    display: inline;
+    background-color: #FBC41B;
+    width: 100%;
+}
+
+.popular-recipes-line {
+    height: 0.4em;
+}
+
+/* Thẻ công thức gọn hiển thị ảnh phủ toàn bộ khung 4:3.2 và nhãn chữ nền trắng ở góc trái dưới. */
+.compact-recipe-card {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 4/3.2;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.compact-recipe-card .recipe-info {
+    font-size: clamp(0.6rem, 1.5cqw, 1.5rem);
+    text-decoration: none;
+    position: absolute;
+    bottom: 1em;
+    left: 1em;
+    right: 1em; /* giới hạn bề rộng trong thẻ để fit-names.js thu nhỏ / cho tên dài xuống 2 dòng thay vì bị cắt */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.compact-recipe-card .recipe-info span {
+    display: inline-block;  
+    width: fit-content;
+    background-color: white;
+    color: black;
+    margin-bottom: 0.18em;
+    text-align: left;
+    padding: 0.1em 0.5em;
+}
+
+.compact-recipe-card .recipe-name {
+    font-size: 1.9em;
+    font-weight: 700;
+}
+
+.compact-recipe-card .recipe-price {
+    font-size: 1em;
+    font-weight: 400;
+}
+
+.compact-recipe-card .recipe-time {
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.compact-recipe-card .recipe-time::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background-image: url("/images/clock.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    vertical-align: middle;
+    margin: 2px 8px 2px 2px;
+}
+
+.compact-recipe-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    inset: 0;
+}
+
+.compact-recipe-card:hover {
+    transform: scale(1.02);
+}
+
+.compact-recipe-card:active {
+    transform: scale(1);
+}
+
+.view-more-button {
+    text-decoration: none;
+    color: #292929;
+    text-transform: uppercase;
+}
+
+.popular-more-button {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0.45em 1.6em;
+    border: 0.12em solid #292929;
+    font-size: clamp(0.9rem, 1.9cqw, 2.4rem);
+    font-weight: 700;
+    margin-top: 1.2em;
+    justify-self: start;
+    background-color: rgba(255,255,255,0.5);
+    transition: all 0.3s ease;
+}
+
+.popular-more-button:hover {
+    transform: translateY(-8%);
+    color: black;
+    box-shadow: 0.2em 0.2em 0 #FBC41B;
+    border-color: black;
+    background-color: rgba(255,255,255,1);
+}
+
+/* Vạch kẻ dọc màu đen ngăn cách giữa cột Công thức thịnh hành và cột Bảng vinh danh. */
+.section-divider {
+    grid-column: 2;
+    grid-row: 1;
+    width: 4px;
+    background-color: black;
+    margin: 0 55px;
+    flex: 0 0 4px;
+}
+
+/* Cột bên phải chứa Bảng vinh danh và hộp CTA đăng ký; container-type: inline-size cấp đơn vị cqw. */
+.side-column {
+    grid-column: 3;
+    grid-row: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2em;
+    height: 100%;
+}
+
+/* Bảng vinh danh đang tải: ẩn nội dung thẻ nhưng giữ chỗ (home.js bỏ class khi có dữ liệu). */
+.leaderboard-container.is-loading .leaderboard-card > * { visibility: hidden; }
+
+/* Khung Bảng vinh danh quy đổi đơn vị thiết kế --px theo 0.2278cqw để tự thu phóng chuẩn tỷ lệ. */
+.leaderboard-section {
+    width: 100%;
+    font-size: 3cqw;
+    --px: 0.2278cqw;   /* 1 "px thiết kế" = bề rộng cột / 439 -> toàn bộ bảng co giãn theo cột */
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    border: 0.375em solid black;
+    background-color: rgba(255,255,255,0.7);
+    padding: 0;
+}
+
+.leaderboard-card {
+    --avatar: calc(100 * var(--px));
+    display: block;
+    position: relative;
+    margin-left: calc(var(--avatar) / 3.4);
+}
+
+.image-container, .star-icon, .heart-icon {
+    position: relative;
+    flex: 0 0 calc(50 * var(--px));
+    width: calc(80 * var(--px));
+    height: calc(55 * var(--px));
+}
+
+.word-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    background-color: #FBC41B;
+    border: 3px solid black;
+    transform: scale(0.8);
+    text-decoration: none;
+    padding: calc(15 * var(--px)) calc(15 * var(--px)) calc(15 * var(--px)) calc(var(--avatar) / 2.8 + calc(50 * var(--px)));
+    margin: 0;
+    box-shadow: 0.5em 0.5em 0 #292929;
+}
+
+.user-name, .most-recipes-description a, .most-reviews-description a, .most-liked-recipe-description a {
+    color: black;
+    text-decoration: none;
+}
+
+.most-recipes-description a, .most-reviews-description a, .most-liked-recipe-description a {
+    font-weight: 300;
+    padding: 0.15em;
+    font-style: italic;
+    border-bottom: 1px solid black;
+    margin: 0;
+    display: inline;
+}
+
+.user-name:hover {
+    color: white;
+}
+
+/* Tên người dùng và số lượng chỉ để hiển thị (chưa có trang hồ sơ công khai): không có href thì không giống liên kết */
+.user-name:not([href]),
+.most-recipes-description a:not([href]),
+.most-reviews-description a:not([href]) {
+    cursor: default;
+}
+.most-recipes-description a:not([href]):hover,
+.most-reviews-description a:not([href]):hover {
+    color: black;
+}
+
+.most-recipes-description a:hover, .most-reviews-description a:hover, .most-liked-recipe-description a:hover {
+    color:#FBC41B;
+}
+
+.user-name {
+    display: block;
+    font-size: 1.6em;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 0;
+    border-bottom: 2px solid black;
+    width: fit-content;
+    text-align: left;
+    margin: calc(8 * var(--px));
+}
+
+.most-recipes-description, .most-reviews-description, .most-liked-recipe-description {
+    background-color: white;
+    box-sizing: border-box;
+    padding: calc(10 * var(--px)) calc(10 * var(--px)) calc(10 * var(--px)) calc(15 * var(--px));
+    font-size: 1.15em;
+    font-weight: 500;
+    line-height: 1.5;
+    margin: 3px calc(5 * var(--px));
+    overflow-wrap: break-word;
+    flex: 1 1 0;
+}
+
+.lower-card {
+    display: flex;
+    flex-direction: row;
+    gap: calc(10 * var(--px));
+}
+
+.image-container img {
+    position: absolute;
+    top: 3%;
+    left: 5%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cookbook-backdrop {
+    z-index: 1;
+}
+
+.cookbook-icon {
+    z-index: 2;
+}
+
+.user-image-leaderboard {
+    width: var(--avatar);
+    height: var(--avatar);
+    
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    position: absolute;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #000;
+    box-shadow: 0 0 0 calc(var(--avatar) * 0.04) #fff;
+}
+
+#leaderboard-label {
+    margin: 0.5em auto 0.2em;
+    padding-bottom: 0.2em;
+    font-size: 2.6em;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    border-bottom: 4px solid black;
+}
+
+
+
+.star-icon, .heart-icon {
+    left: 1%;
+    width: calc(90 * var(--px));
+    height: calc(60 * var(--px));
+}
+
+.heart-icon {
+    background-color: white;
+    border-radius: 50%;
+    border: 3px solid white;
+    margin-top: 2px;
+}
+
+/* Khối kêu gọi đăng ký tài khoản nền họa tiết tối nằm dưới Bảng vinh danh. */
+.cta__sign-up {
+    background-image: url(/images/icons/camo-black.svg);
+    background-color: #292929;
+    container-type: inline-size;
+    flex: none;
+    height: auto;        /* cao theo nội dung -> không bao giờ bị cắt chữ ở mọi cỡ màn hình */
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    place-items: center center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+    /* Đệm dưới nhỏ hơn đệm trên 1.5cqw: dòng "Đã có tài khoản?" cao dòng lớn nên đã tự có khoảng trắng phía dưới,
+       cộng lại thì chữ nằm giữa khối khi không còn dòng "Đăng tải công thức của bạn". */
+    padding: 8cqw 0 6.5cqw;
+    overflow: hidden;
+}
+
+.cta__sign-up > * {
+    --u: max(11px, 3cqw);
+}
+ 
+.cta__sign-up p:not(.support-log-in-text) {
+    font-size: calc(var(--u) * 1.9);
+    line-height: calc(var(--u) * 2.6);
+    color: white;
+    font-weight: 800;
+    margin: 0 1em;
+    padding: 0 2.4em;
+}
+ 
+.cta__sign-up-button {
+    border-radius: 0;
+    background-color: #FBC41B;
+    color: black;
+    padding: 0.8em 1.4em;
+    border: none;
+    font-size: calc(var(--u) * 1.2);
+    font-weight: 800;
+    margin: 0.6em 0 0.2em 0;
+    transition: all 0.3s ease;
+}
+
+.cta__sign-up-button:hover {
+    box-shadow: 0 0.36em 0 black;
+    transform: translateY(-5%);
+    background-color: #dfa904;
+}
+
+ 
+.support-log-in-text {
+    color: #cccccc;
+    margin: 0;
+    font-size: calc(var(--u) * 0.88);
+    line-height: calc(var(--u) * 2.6);
+}
+ 
+.support-log-in-text a {
+    color: #cccccc;
+    font-size: 0.88em;
+}
+ 
+
+.support-log-in-text a:hover {
+    color: white;
+}
+
+/* ===== Banner So sánh giá nguyên liệu ===== */
+
+/* Khối banner 2 nửa toàn chiều rộng với nhãn tiêu đề nổi đặt tràn lên mép trên bên trái. */
+.price-comparison-section {
+    width:100%;
+    display: flex;
+    height: auto;
+    container-type: inline-size;
+    margin: 10em 0 6em 0;
+}
+
+/* Nhãn "SO SÁNH GIÁ" đặt tuyệt đối (z-index: 3) nổi vắt ngang cạnh trên của banner. */
+#price-comparison-label {
+    float: left;
+    position: absolute;
+    z-index: 3;
+    font-size: 2.5em;
+    font-weight: 800;
+    padding: 30px 70px;
+    background-color: #FBC41B;
+    border: 5px solid black;
+    box-shadow: 0.25em 0.25em 0 #191919;
+    left: 6%;
+    transform: translateY(-90%);
+}
+
+.price-comparison-banner {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    flex-direction: row;
+}
+
+/* Nửa trái hiển thị ảnh chợ nền (::before) và lớp phủ tối làm mờ chuyển sắc (::after) giúp chữ trắng dễ đọc. */
+.price-comparison-banner__left {
+    
+    background-repeat: no-repeat;
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    flex: 1.4 1 0;
+    z-index: 1;
+    overflow: hidden;
+    position: relative;
+    text-align: left;
+}
+
+.price-comparison-banner__left::before {
+    position: absolute;
+    z-index: -2;
+    content: "";
+    background-image: url(/images/market.webp);
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.price-comparison-banner__left::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(to top right, rgba(0, 0, 0, 0.80) 40%, transparent 80%);
+    backdrop-filter: blur(30px);
+    mask-image: linear-gradient(to top right, black 10%, transparent 100%);
+}
+
+#pcb-question, #pcb-text {
+    color: white;
+}
+
+#pcb-question {
+    font-size: 2.5em;
+    font-weight: 800;
+    margin: 0 0 0.4em 4vw;
+}
+
+#pcb-text {
+    margin: 0 0 1.8em 4vw;
+    font-size: 1.75em;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    line-height: 1.3em;
+    padding-right: 40px;
+    width: 70%;
+}
+
+/* Nửa phải nền họa tiết vàng chứa khẩu hiệu và nút dẫn sang trang so sánh giá nguyên liệu. */
+.price-comparison-banner__right {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-image: url(/images/icons/yellow-camo.svg);
+}
+
+.pcb-description-container {
+    text-align: center;
+    margin: 100px 100px 0;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+#pcb-description-large {
+    font-size: 2.8em;
+    font-weight: 800;
+    line-height: 1.5em;
+    margin: 0;
+    width: fit-content;
+    overflow-wrap: break-word;
+    text-align: center;
+}
+
+#pcb-description-small {
+    font-size: 1.3em;
+    font-weight: 700;
+    margin: 10px 0;
+    padding: 0;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+    width: fit-content;
+    text-align: center;
+}
+
+.pcb-description-container #pcb-line-break {
+    height: 8px;
+    width: 96%;
+    background-color: black;
+    margin: 30px 0;
+}
+
+.price-comparison-link {
+    text-decoration: none;
+    color: black;
+    font-size: 3.1em;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
+    background-color: rgba(255,255,255,0.9);
+    border: 5px solid black;
+    padding: 30px 40px 25px;
+    margin: 10px 0 100px;
+    transition: all 0.3s ease;
+}
+
+.price-comparison-link:hover {
+    transform: translate(-1.5%, -2.5%);
+    box-shadow: 0.2em 0.2em 0 #292929;
+}
+
+.price-comparison-link:active {
+    transition: none;
+    color: white;
+    background-color: #FBC41B;
+}
+
+/* ===== Mục Công thức mới từ cộng đồng ===== */
+
+/* Khối lưới 4 cột ngang hiển thị các công thức mới nhất do người dùng đóng góp. */
+.new-community-recipe {
+    display: flex;
+    flex-direction: column;
+    padding: 0 10vw;
+}
+
+.new-community-recipe__container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));   /* 4 thẻ rộng bằng nhau */
+    align-items: stretch;   /* các thẻ cao bằng nhau */
+    gap: 2vw;
+}
+
+.recipe-card {
+    width: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 10px;
+    backdrop-filter: blur(2px);
+    background-color: rgba(255,255,255,0.4);
+    border: 3px solid white;
+    transition: all 0.3s ease;
+}
+
+.recipe-card img {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 1em;
+    aspect-ratio: 4 / 3;    /* mọi ảnh cùng khung, cắt vừa khung */
+    object-fit: cover;
+}
+
+.recipe-card .recipe-info{
+    flex: 1;                /* phần chữ giãn đều để thẻ bằng nhau */
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    width: 100%;
+    padding: 1em;
+    color: black;
+    font-size: 1.2em;
+    font-weight: 400;
+    gap: 0.8em;
+}
+
+a.recipe-card {
+    text-decoration: none;
+}
+
+.recipe-card .recipe-name {
+    font-size: 1.4em;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;    /* tên 1 dòng; fit-names.js tự thu nhỏ chữ nếu dài */
+    overflow: hidden;
+}
+
+/* Giá và thời gian luôn nằm sát đáy thẻ nên các thẻ thẳng hàng với nhau */
+.recipe-card .recipe-price { margin-top: auto; }
+.recipe-card .recipe-time { min-height: 2.6em; }
+
+.recipe-card .recipe-time, .recipe-card .recipe-price {
+    font-size: 1em;
+    font-weight: 400;
+    display: flex;
+    align-items: flex-start;
+}
+
+.recipe-card .recipe-time::before {
+    content: "";
+    flex: none;             /* icon đồng hồ không bị co khi chữ xuống dòng */
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    background-image: url("/images/clock.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    vertical-align: middle;
+    margin: 2px 8px 2px 2px;
+}
+
+.new-community-recipe__title {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 2vw;
+    margin-bottom: 2vw;
+    margin-top: 0.5vw;
+    justify-content: center;
+    align-items: center;
+}
+
+#new-community-recipe-label {
+    font-size: 2.5em;
+    font-weight: 800;
+    display: inline-block;
+    width: fit-content;
+    white-space: nowrap;
+    margin: 0
+}
+
+.new-community-recipe__line {
+    height: 0.5em;
+}
+
+.recipe-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0.5em 0 #FBC41B;
+    background-color: rgba(255,255,255,1);
+    border: 4px solid #FBC41B;
+}
+
+.recipe-card:active {
+    transform: scale(0.98);
+}
+
+.recipe-more-button {
+    display: flex;
+    width: fit-content;
+    padding: 0.45em 1.6em;
+    border: 0.12em solid #292929;
+    font-size: clamp(1.2rem, 2.6em, 3.4rem);
+    font-weight: 700;
+    margin-top: 1.2em;
+    justify-self: start;
+    background-color: rgba(255,255,255,0.5);
+    transition: all 0.3s ease;
+}
+
+.recipe-more-button:hover {
+    transform: translateY(-8%);
+    color: black;
+    box-shadow: 0.2em 0.2em 0 #FBC41B;
+    border-color: black;
+    background-color: rgba(255,255,255,1);
+}
+
+
+.recipe-more-button:active, .popular-more-button:active {
+    transform: scale(1);
+    border-color: #FBC41B;
+    color: #FBC41B;
+}
+
+.cta__sign-up-button:active {
+    transform: scale(1);
+}
+
+/* ===== Dải kêu gọi Giới thiệu về NomNom (About Us) ===== */
+
+/* Dải nền tối họa tiết camo nằm sát phía trên footer, đặt khẩu hiệu bên trái và nút ABOUT US bên phải. */
+.about-us-banner {
+    display: flex;
+    background-color: #292929;
+    margin: 4em 0 0;
+    padding: 3.2em 10vw;
+    justify-content: space-between;
+    align-items: center;
+    background-image: url(/images/icons/camo-black.svg);
+}
+
+.about-us-description {
+    margin: 0;
+    color: white;
+    font-size: 2.8em;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+/* Nút ABOUT US trên dải đen: một dòng, chữ đen đậm trên nền vàng, viền đen, bóng trắng lệch (nổi trên nền đen), có mũi tên */
+.about-us-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.7em 1.4em;
+    font-size: clamp(1.1rem, 1.7vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #000000;
+    text-decoration: none;
+    background-color: #FBC41B;
+    border: 3px solid #000000;
+    box-shadow: 6px 6px 0 #ffffff;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.about-us-button::after {
+    content: "→";
+    font-size: 1.15em;
+    line-height: 1;
+}
+
+/* Rê chuột: nút lún xuống một nửa, đổi sang vàng sáng hơn */
+.about-us-button:hover {
+    background-color: #ffd54a;
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 #ffffff;
+}
+
+/* Bấm: lún hẳn xuống, hết bóng */
+.about-us-button:active {
+    transform: translate(6px, 6px);
+    box-shadow: none;
+}
+
+.about-us-button:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* ===== Lớp responsive desktop-first (<= 1024px, <= 900px, <= 768px, <= 480px) ===== */
+
+/* Màn hình <= 1024px (tablet ngang / laptop nhỏ): chuyển 2 cột thịnh hành + bảng vinh danh thành 1 cột và lưới cộng đồng còn 2x2. */
+@media (max-width: 1024px) {
+
+    /* Danh mục: bỏ đệm 80px hai bên và giới hạn bề rộng tối đa của lưới. */
+    .category-section {
+        padding: 30px clamp(16px, 5vw, 48px);
+    }
+    .category-container {
+        max-width: 720px;
+    }
+
+    /* Công thức thịnh hành + cột bên: chuyển lưới 3 rãnh thành 1 cột dọc. */
+    .combinator {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 clamp(16px, 6vw, 64px);
+    }
+    .popular-recipes-container {
+        width: 100%;
+        gap: clamp(20px, 3vw, 45px);
+    }
+    .section-divider {
+        grid-column: 1;
+        grid-row: 3;
+        width: 100%;
+        height: 4px;
+        margin: 2.5rem 0;
+    }
+    .side-column {
+        grid-column: 1;
+        grid-row: 4;
+        width: 100%;
+        max-width: 560px;
+        justify-self: center;
+    }
+    aside {
+        height: auto;
+    }
+    .leaderboard-section {
+        font-size: clamp(0.7rem, 2.4cqw, 1rem);
+    }
+    .cta__sign-up {
+        flex: none;
+        height: auto;
+    }
+
+    /* Tiêu đề phân mục và nút "XEM THÊM". */
+    #popular-recipes-label {
+        font-size: clamp(1.75rem, 5vw, 3rem);
+    }
+    #new-community-recipe-label {
+        font-size: clamp(1.75rem, 5vw, 3.8rem);
+    }
+    .popular-more-button,
+    .recipe-more-button {
+        font-size: clamp(1.1rem, 2.6vw, 2rem);
+    }
+
+    /* Banner so sánh giá: giữ 2 cột nhưng co giãn chữ theo bề rộng container (cqw). */
+    .price-comparison-section {
+        margin: 7rem 0 4rem;
+    }
+    #price-comparison-label {
+        font-size: clamp(1.5rem, 4.4cqw, 3.2rem);
+        padding: 0.6em 1.4em;
+    }
+    #pcb-question {
+        font-size: clamp(1.75rem, 4.2cqw, 3.8rem);
+    }
+    #pcb-text {
+        font-size: clamp(1.1rem, 2.6cqw, 2.5rem);
+        width: 80%;
+    }
+    .pcb-description-container {
+        margin: 3rem 1.5rem 0;
+    }
+    #pcb-description-large {
+        font-size: clamp(1.5rem, 3.6cqw, 4rem);
+    }
+    #pcb-description-small {
+        font-size: clamp(0.9rem, 1.7cqw, 1.9rem);
+    }
+    .price-comparison-link {
+        font-size: clamp(1.1rem, 3cqw, 3.1rem);
+        margin: 0.5rem 0 3rem;
+    }
+
+    /* Công thức mới từ cộng đồng: giảm từ 4 cột ngang xuống lưới 2x2. */
+    .new-community-recipe {
+        padding: 0 clamp(16px, 6vw, 64px);
+    }
+    .new-community-recipe__container {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(1rem, 3vw, 2rem);
+    }
+    .recipe-card {
+        width: auto;
+    }
+
+    /* Dải giới thiệu About Us. */
+    .about-us-banner {
+        padding: 2.5rem clamp(16px, 6vw, 64px);
+        gap: 2rem;
+    }
+    .about-us-description {
+        font-size: clamp(1.4rem, 3.4vw, 2.8rem);
+    }
+}
+
+/* Màn hình <= 900px: bổ sung chiều cao động cho khung băng chuyền banner khi xếp cột. */
+@media (max-width: 900px) {
+    .banner__container {
+        order: 1;
+        flex: none;
+        width: 100%;
+        max-width: 689px;
+        min-height: 0;
+        height: clamp(220px, 58vw, 440px);
+    }
+    .controls {
+        justify-content: space-between;
+        gap: 0;
+        padding: 0;
+
+    }
+}
+
+/* Tablet dọc (<= 768px): xếp chồng banner so sánh giá và dải About Us, căn giữa nút XEM THÊM. */
+@media (max-width: 768px) {
+
+    .hero__section {
+        padding: 32px clamp(16px, 5vw, 40px);
+    }
+
+    /* Giữ 4 cột danh mục trên tablet dọc (ghi đè quy tắc 2 cột <= 600px phía trên vì đứng sau). */
+    .category-container {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem clamp(8px, 2vw, 16px);
+    }
+
+    .combinator {
+        padding: 0 clamp(16px, 5vw, 40px);
+    }
+    .popular-recipes-container {
+        gap: 24px;
+    }
+    .compact-recipe-card .recipe-info {
+        font-size: clamp(0.6rem, 1.8cqw, 1.1rem);
+    }
+    .popular-more-button {
+        justify-self: center;
+    }
+    .recipe-more-button {
+        align-self: center;
+    }
+
+    /* Banner so sánh giá: chuyển từ 2 cột ngang sang xếp chồng theo cột dọc. */
+    .price-comparison-section {
+        margin: 6.5rem 0 3rem;
+    }
+    #price-comparison-label {
+        font-size: clamp(1.4rem, 5vw, 2.4rem);
+        left: 5%;
+    }
+    .price-comparison-banner {
+        flex-direction: column;
+    }
+    .price-comparison-banner__left,
+    .price-comparison-banner__right {
+        flex: none;
+    }
+    .price-comparison-banner__left {
+        min-height: clamp(260px, 60vw, 380px);
+    }
+    #pcb-question {
+        font-size: clamp(1.6rem, 6cqw, 3rem);
+        margin: 0 1.25rem 0.5rem;
+    }
+    #pcb-text {
+        font-size: clamp(0.95rem, 3cqw, 1.5rem);
+        width: auto;
+        padding-right: 0;
+        margin: 0 1.25rem 1.5rem;
+    }
+    .pcb-description-container {
+        margin: 2.5rem 1.25rem 0;
+    }
+    #pcb-description-large {
+        font-size: clamp(1.5rem, 6cqw, 3rem);
+        line-height: 1.35;
+    }
+    #pcb-description-small {
+        font-size: clamp(0.85rem, 2.4cqw, 1.5rem);
+    }
+    .pcb-description-container #pcb-line-break {
+        height: 6px;
+        margin: 1.25rem 0;
+    }
+    .price-comparison-link {
+        font-size: clamp(1.1rem, 4.4cqw, 2rem);
+        padding: 0.6em 1em;
+        margin: 0.5rem 0 2.5rem;
+        border-width: 4px;
+    }
+
+    /* Thẻ công thức cộng đồng: thu gọn đệm và cỡ chữ cho gọn hơn. */
+    .recipe-card .recipe-info {
+        font-size: clamp(0.85rem, 2.2vw, 1.2rem);
+        padding: 0.75em;
+        gap: 0.6em;
+    }
+    .recipe-card .recipe-name {
+        font-size: 1.5em;
+        text-decoration-thickness: 3px;
+    }
+
+    /* Dải About Us: chuyển hàng ngang thành cột dọc căn giữa. */
+    .about-us-banner {
+        flex-direction: column;
+        text-align: center;
+        margin: 2.5rem 0 0;
+    }
+    .about-us-description {
+        font-size: clamp(1.25rem, 5vw, 2.2rem);
+    }
+}
+
+/* Điện thoại (<= 480px): thu toàn bộ lưới món về 1 cột, tăng vùng chạm nút điều khiển banner lên 44px. */
+@media (max-width: 480px) {
+
+    /* Khối Hero trên điện thoại. */
+    .hero__section {
+        padding: 24px 16px;
+    }
+    #fridge-filter-description {
+        font-size: clamp(1.2rem, 8cqw, 2.4rem);
+    }
+    .fridge-filter-link {
+        font-size: clamp(1.1rem, 7cqw, 2.2rem);
+        min-height: 2.8em;
+    }
+
+    .controls {
+        justify-content: space-between;
+        padding: 0;
+    }
+    .controls button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    .controls button img {
+        height: 55px;
+    }
+
+    /* Thanh tìm kiếm (quy tắc <= 600px phía trên đã xếp nhãn lên trên ô nhập). */
+    .search-container {
+        padding: 14px 16px;
+        gap: 10px;
+    }
+    #search-label {
+        font-size: 1rem;
+        padding: 10px 16px;
+    }
+    #search-form > input {
+        font-size: 1rem;
+    }
+
+    /* Danh mục món ăn thu gọn khoảng cách và cỡ chữ. */
+    .category-section {
+        padding: 24px 16px;
+        gap: 1.25rem;
+    }
+    #category-label {
+        font-size: 1.1rem;
+    }
+    .category-container {
+        gap: 0.9rem 0.5rem;
+    }
+    .category-card {
+        font-size: 0.72rem;
+        gap: 0.4em;
+    }
+    .category-more img {
+        border-width: 3px;
+    }
+
+    /* Công thức thịnh hành: chuyển thành 1 cột dọc và xếp đường kẻ vàng dưới tiêu đề. */
+    .combinator {
+        padding: 0 16px;
+    }
+    .popular-recipes-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .compact-recipe-card .recipe-info {
+        font-size: clamp(0.7rem, 3cqw, 1rem);
+    }
+    .popular-recipes-title,
+    .new-community-recipe__title {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+    #popular-recipes-label,
+    #new-community-recipe-label {
+        font-size: clamp(1.4rem, 7vw, 2rem);
+        white-space: normal;
+        width: auto;
+        text-align: center;
+    }
+    .section-divider {
+        margin: 1.75rem 0;
+    }
+
+    /* Bảng vinh danh: thu nhỏ ảnh đại diện còn 68px và tính lại đệm trái tương ứng. */
+    .leaderboard-card {
+        --avatar: 68px;
+    }
+    .word-container {
+        padding: 10px 10px 10px calc(var(--avatar) / 2.8 + 28px);
+    }
+
+    /* Hộp CTA đăng ký trên màn hình hẹp. */
+    .cta__sign-up {
+        height: auto;
+    }
+    .cta__sign-up > * {
+        --u: max(11px, 4.4cqw);
+    }
+    .cta__sign-up p:not(.support-log-in-text) {
+        padding: 0 0.5em;
+        margin: 0 0.75em;
+    }
+
+    /* Banner so sánh giá trên điện thoại. */
+    .price-comparison-section {
+        margin: 4.5rem 0 2.5rem;
+    }
+    #price-comparison-label {
+        border-width: 3px;
+        left: 4%;
+    }
+
+    /* Công thức cộng đồng: thu về 1 cột dọc. */
+    .new-community-recipe {
+        padding: 0 16px;
+    }
+    .new-community-recipe__container {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+
+    /* Dải giới thiệu About Us trên điện thoại. */
+    .about-us-banner {
+        padding: 2rem 16px;
+    }
+}
+
+/* ===== Trạng thái tải, lỗi, khung chờ (skeleton) và căn bằng cột ===== */
+
+/* Khung báo đang tải / lỗi kéo ngang toàn bộ cột lưới. */
+.home-loading, .home-error {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 12px 0;
+    text-align: center;
+    font-weight: 600;
+}
+.home-error button {
+    margin-left: 8px;
+    padding: 6px 14px;
+    font: inherit;
+    font-weight: 800;
+    border: 2px solid #292929;
+    background: #FBC41B;
+    cursor: pointer;
+}
+.popular-recipes-container .recipe-name { text-transform: uppercase; }
+.is-skeleton { pointer-events: none; }
+.is-skeleton .skeleton__img, .is-skeleton .skeleton__line {
+    background: linear-gradient(90deg, #eee 25%, #f7f3e4 50%, #eee 75%);
+    background-size: 200% 100%;
+    animation: nn-shimmer 1.2s infinite linear;
+}
+.is-skeleton .skeleton__img { width: 100%; aspect-ratio: 1 / 1; }
+.is-skeleton .skeleton__line { display: block; height: 14px; margin-top: 6px; }
+.is-skeleton .skeleton__line.skeleton__line--short { width: 55%; }
+@keyframes nn-shimmer { to { background-position: -200% 0; } }
+
+/* Hai cột (công thức thịnh hành | bảng vinh danh) luôn cao bằng nhau ở mọi cỡ màn hình:
+   lưới công thức giãn để lấp đúng chiều cao cột phải, ảnh dùng object-fit: cover nên không méo. */
+@media (min-width: 1001px) {
+    .popular-recipes-container {
+        flex: 1 1 auto;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .compact-recipe-card {
+        aspect-ratio: auto;
+        min-height: calc((100cqw - 45px) / 2 * 0.8);   /* không thấp hơn tỉ lệ 4:3.2 gốc */
+    }
+}
+
+/* Tên công thức nằm trên một dòng; tên dài được utils/fit-names.js tự thu nhỏ chữ cho vừa khung. */
+.recipe-name,
+.food-name {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* ===== Tinh chỉnh cỡ chữ và viền cho màn hình rộng (>= 1400px) ===== */
+
+/* Màn hình rộng: đồng bộ cỡ chữ dải About Us và nhãn tìm kiếm theo chuẩn Figma 1920px. */
+@media (min-width: 1400px) {
+    .about-us-description { font-size: 2.39em; }
+    .about-us-banner { padding: 1.2em 10vw; }
+    #search-label { font-size: 2.7rem; color: #000; }
+}
+/* Phóng to nhãn danh mục, bảng vinh danh, so sánh giá và nút xem thêm cho màn hình rộng. */
+@media (min-width: 1400px) {
+    #category-label { font-size: 33.14px; font-weight: 800; }
+    .category-card { font-size: 24.86px; font-weight: 600; }
+    #leaderboard-label { font-size: 32.16px; font-weight: 900; color: #292929; }
+    #pcb-description-large { font-size: 44.54px; }
+    .price-comparison-link { font-size: 32px; }
+    .view-more-button { font-size: 32px; }
+}
+/* Điều chỉnh cỡ chữ mô tả bộ lọc tủ lạnh và màu chữ nút xem thêm trên desktop lớn. */
+@media (min-width: 1400px) {
+    #fridge-filter-description { font-size: 51.02px; color: #292929; }
+    .view-more-button { color: #000; }
+}
+/* Thu gọn độ dày viền nhãn nổi về 3px để thanh thoát hơn ở độ phân giải lớn. */
+@media (min-width: 1400px) {
+    #category-label { border-width: 3px; }
+    #price-comparison-label, .price-comparison-link { border-width: 3px; }
+}
+
+/* Cân bằng xuống dòng nút tủ lạnh, giữ đường kẻ tối thiểu 60px và nâng ngưỡng chữ nhỏ nhất trên thẻ thịnh hành. */
+.fridge-filter-link { text-wrap: balance; }
+.popular-recipes-line { flex: 1 1 60px; min-width: 60px; }
+.compact-recipe-card .recipe-info { font-size: clamp(0.75rem, 1.5cqw, 1.5rem); }

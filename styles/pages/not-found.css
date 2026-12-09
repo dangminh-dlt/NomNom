@@ -1,0 +1,49 @@
+/* Định dạng trang lỗi 404 (Không tìm thấy trang) cho NomNom: bố cục một cột căn giữa toàn màn hình, mã lỗi lớn co giãn bằng clamp() và nút quay về trang chủ phong cách nền vàng viền đen. */
+
+/* ===== Khung căn giữa toàn màn hình ===== */
+
+/* Chiếm trọn chiều cao khung nhìn (100vh) và căn giữa cả hai trục cho khối thông báo 404. */
+.not-found {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #292929;
+    background: #ffffff;
+}
+
+/* ===== Mã lỗi, mô tả và nút quay về trang chủ ===== */
+
+/* Mã 404 cỡ lớn tự co giãn mượt theo chiều rộng khung nhìn. */
+.not-found__code {
+    margin: 0;
+    font-size: clamp(4rem, 18vw, 9rem);
+    font-weight: 900;
+    line-height: 1;
+}
+
+/* Dòng thông báo ngắn gọn giải thích không tìm thấy đường dẫn. */
+.not-found__text {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+/* Nút dẫn về trang chủ màu vàng thương hiệu viền đen 3px, sáng hơn khi rê chuột. */
+.not-found__link {
+    padding: 12px 28px;
+    border: 3px solid #000000;
+    background: #fbc41b;
+    color: #000000;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.not-found__link:hover {
+    background: #ffd84d;
+}

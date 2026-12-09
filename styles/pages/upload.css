@@ -1,0 +1,1429 @@
+
+
+
+/* Định dạng trang Đăng tải và Chỉnh sửa công thức cho NomNom: nền hoa văn vàng, bố cục 2 cột biểu mẫu - mục lục dính (sticky TOC), thông tin chung, tải ảnh xem trước, chọn nguyên liệu, thêm/xóa bước làm, tự tính dinh dưỡng, bắt đầu từ công thức mẫu (cải tiến), xác thực và điểm ngắt responsive (1100px, 900px, 768px, 700px). */
+
+/* ===== Thiết lập chung và lớp nền hoa văn vàng ===== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+*::selection {
+    background-color: #e1af19;
+    color: white;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", sans-serif;
+    /* Nền vàng; hoa văn nằm ở lớp body::before bên dưới */
+    position: relative;
+    min-height: 100vh;
+    background-color: #fbc41b;
+    color: #000000;
+}
+/* Nền hoa văn vàng: lớp riêng sau nội dung, to gấp 2,4 lần bề rộng trang (co giãn theo bề rộng), lặp dọc, cuộn cùng trang, độ mờ 0.5 */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    background-image: url(/images/backgrounds/pattern-yellow.webp);
+    background-size: 240% auto;
+    background-position: top center;
+    background-repeat: repeat-y;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+
+input,
+button,
+textarea,
+select {
+    font-family: inherit;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+}
+
+/* ===== Bố cục 2 cột: biểu mẫu đăng tải và thanh mục lục ===== */
+
+.recipe-page {
+    padding: 50px clamp(16px, 4vw, 40px) 80px;
+}
+
+/* Lưới 2 cột: cột trái biểu mẫu tối đa 900px (minmax(0, 900px) chống tràn), cột phải mục lục 260px. */
+.recipe-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 900px) 260px;
+    justify-content: center;
+    align-items: start;
+    gap: 34px;
+}
+
+/* Khung thẻ trắng chứa toàn bộ biểu mẫu đăng tải công thức; min-width: 0 tránh tràn cột Grid. */
+.upload-form {
+    min-width: 0;
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 40px 56px 56px;
+}
+
+.upload-form section,
+.step {
+    scroll-margin-top: 130px; /* chừa chỗ cho header dính (72-106px tùy cỡ màn hình) cộng khoảng thở */
+}
+
+/* ===== Tiêu đề, nhãn nổi và trường nhập dùng chung ===== */
+
+.title {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.title h2 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+h3 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+h4 {
+    margin-bottom: 10px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.line {
+    flex: 1 1 auto;
+    height: 6px;
+    background-color: #FBC41B;
+}
+
+.divider {
+  margin-bottom: 50px;
+  height: 10px;
+  background-color: #292929;
+}
+
+.main-info-tag, .detailed-guide__tag {
+    margin: 0;
+    padding: 0.6em 1em 0.5em 1em;
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    background-color: #FBC41B;
+    color: white;
+    -webkit-text-stroke: 0.1em #000000;
+    paint-order: stroke fill;
+    text-shadow: 0.08em 0.06em 0 #292929;
+}
+
+.input-field label {
+    font-size: 1.4em;
+    margin-right: 10px;
+    font-weight: 500;
+}
+
+.input-field > input{
+    width: 100%;
+    margin-top: 5px;
+    border-radius: 0;
+    padding: 10px 10px 10px 15px;
+    font-size: 1em;
+}
+
+.card__title-tag {
+    position: absolute;
+    z-index: 2;
+    top: 38px;
+    left: -48px;
+    margin: 0;
+    padding: 0.6em 1em 0.5em 1em;
+    width: min(400px, 38%);
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    background-color: #FBC41B;
+    color: white;
+    -webkit-text-stroke: 0.1em #000000;
+    paint-order: stroke fill;
+    text-shadow: 0.08em 0.06em 0 #292929;
+}
+
+/* ===== Đường dẫn điều hướng (Breadcrumb) ===== */
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.breadcrumb a {
+    color: #64748b;
+}
+
+.breadcrumb a:hover {
+    color: #292929;
+}
+
+/* ===== Khối thông tin chung và thời gian nấu ===== */
+
+#upload-title {
+    margin: 28px 0;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+}
+
+#main-info-section {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 5em;
+    border: 3px solid black;
+    padding: 2em;
+}
+
+#main-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+#time-input {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+/* ===== Mô tả, vùng tải ảnh và nút thêm/xóa bước ===== */
+
+.recipe-description {
+    margin: 20px 0;
+    font-size: 1.15rem;
+    line-height: 1.5;
+}
+
+.description-text {
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.textarea-input {
+    width: 100%;
+    resize: vertical;
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 0;
+    border: 2px solid #696969;
+}
+
+#description-input:focus {
+    border: 1px solid black;
+}
+
+/* Ẩn input file gốc để thay thế bằng khung kéo-thả/chọn ảnh tùy biến (.image-upload). */
+input[type="file"] {
+    display: none;
+}
+
+/* Khung chọn ảnh viền nét đứt màu vàng thương hiệu, căn giữa biểu tượng và nút chữ. */
+.image-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: 100%;
+    min-height: 200px;
+    padding: 18px 20px;
+    background-color: #fcfbf7;
+    border-radius: 10px;
+    border: 4px dashed #FBC41B;
+    text-align: center;
+}
+ 
+.image-upload__icon {
+    display: block;
+    width: auto;
+    height: 80px;
+}
+ 
+.image-upload__text {
+    font-size: 1em;
+    font-weight: 600;
+    color: #3a3a3a;
+    padding: 10px 20px;
+    border: 2px solid #494949;
+    transition: all 0.3s ease;
+}
+
+.image-upload__text:hover {
+    background-color: #FBC41B;
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 black;
+    cursor: pointer;
+}
+
+/* Nút THÊM BƯỚC: dùng chung kiểu cho Hướng dẫn ngắn gọn (#add-step-btn) và Hướng dẫn cụ thể (#add-detailed-btn) */
+#add-step-btn,
+#add-detailed-btn {
+    background-color: white;
+    padding: 10px 20px;
+    font-size: 1.2em;
+    font-weight: 600;
+    margin-bottom: 40px;
+    transition: all 0.3s ease;
+}
+
+#add-step-btn:hover,
+#add-detailed-btn:hover {
+    background-color: #FBC41B;
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 black;
+}
+
+#add-step-btn:active,
+#add-detailed-btn:active {
+    transform: scale(0.98);
+}
+
+.remove-step-btn {
+    background-color: white;
+    padding: 10px 20px;
+    width: fit-content;
+    font-size: 0.8em;
+    font-weight: 600;
+    margin-bottom: 40px;
+    transition: all 0.3s ease;
+}
+
+.remove-step-btn:hover {
+    background-color: #FBC41B;
+    transform: translate(0px, -3px);
+    box-shadow: 0px 3px 0 black;
+}
+
+.remove-step-btn:active {
+    transform: scale(0.98);
+}
+
+
+/* ===== Khung thẻ công thức và ô nhập số có nút tăng/giảm (stepper) ===== */
+
+.full-recipe-card {
+    position: relative;
+    margin-top: 4em;
+    border: 3px solid #1a1a1a;
+    background-color: #ffffff;
+}
+
+.card__image {
+    position: absolute;
+    z-index: 1;
+    top: -48px;
+    right: 32px;
+    width: 294px;
+    height: 257px;
+    object-fit: cover;
+}
+
+.card__body {
+    padding: 160px 42px 0;
+}
+
+.card__cost {
+    margin: 0 0 20px;
+    font-size: 1rem;
+}
+
+.card__cost em {
+    color: #555555;
+}
+
+.card__rating {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.card__rating .stars {
+    font-size: 1.5rem;
+}
+
+
+.card__author {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.card__author a {
+    text-underline-offset: 3px;
+}
+
+.card__time-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-top: 26px;
+}
+
+.small-input__label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.small-input__wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+/* Ô nhập số cỡ nhỏ (khẩu phần, số bước) ẩn mũi tên mặc định để dùng cặp nút tăng/giảm tùy chỉnh. */
+.small-input {
+    width: 50px;
+    height: 40px;
+    padding: 0;
+    border: 1.5px solid #292929;
+    background-color: #ffffff;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.small-input::-webkit-outer-spin-button,
+.small-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.small-input__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.small-input__buttons button {
+    width: 38px;
+    height: 20px;
+    padding: 0;
+    border: 1.5px solid #292929;
+    background-color: #ffffff;
+    background-size: 70% 70%;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.input-field input:focus {
+    border: 1px solid black;
+}
+
+.stepper-button:hover {
+    background-color: #FBC41B;
+}
+
+.stepper-button--up {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000000" stroke-width="3"><path d="M6 15l6-6 6 6"/></svg>');
+}
+
+.stepper-button--down {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000000" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>');
+}
+
+.note {
+    display: block;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1em;
+    color: #393939;
+    margin-bottom: 15px;
+}
+
+.note::before {
+    content: "* "
+}
+
+.unit-note {
+    margin-top: 10px;
+}
+
+.card__buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 40px 0 50px;
+}
+
+.card__button {
+    padding: 1.05em 0.5em;
+    border: 3px solid #1a1a1a;
+    background-color: #ffffff;
+    color: #000000;
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.card__button:hover {
+    background-color: #FBC41B;
+    transform: translate(-0.06em, -0.06em);
+    box-shadow: 0.2em 0.2em 0 #292929;
+}
+
+.card__button:active {
+    transform: scale(0.98);
+    box-shadow: none;
+}
+
+.card__section {
+    margin-bottom: 56px;
+}
+
+/* ===== Danh sách nguyên liệu ===== */
+
+.ingredient-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ingredient-list label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.98rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+}
+
+.ingredient-list input[type="checkbox"] {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    border: 3px solid #3a3a3a;
+    background-color: #ffffff;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ingredient-list input[type="checkbox"]:hover {
+    border-color: #FBC41B;
+}
+
+.ingredient-list input[type="checkbox"]:checked {
+    background-color: #FBC41B;
+    box-shadow: inset 0 0 0 4px #ffffff;
+}
+
+.ingredient-list input[type="checkbox"]:checked + span {
+    text-decoration: line-through;
+    color: #777777;
+}
+
+/* ===== Hướng dẫn ngắn gọn ===== */
+
+.quick-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quick-step-list li {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.quick-step-number {
+    flex: 0 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+    background-color: #FBC41B;
+    border: 2px solid #292929;
+    box-shadow: 3px 3px 0 #292929;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.quick-step-list p {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.35;
+    color: #1a1a1a;
+}
+
+/* ===== Khối nhập chỉ số dinh dưỡng ===== */
+
+.nutrition-note {
+    margin-top: 0;
+    padding-bottom: 20px;
+    font-size: 1.1em;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.5;
+    color: #444444;
+}
+
+.nutrition-note b {
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.nutrition-note b:hover {
+    color: black;
+    text-shadow: 2px 0px 10px #ceccc0de;
+}
+
+.nutrition-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 30px;
+    border: 2px solid #292929;
+    box-sizing: border-box;
+    padding: 20px;
+}
+
+.nutrients {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+.nutrient__input {
+    width: 100px;
+    height: auto;
+    padding: 5px 10px;
+    border: 1.5px solid #292929;
+    background-color: #ffffff;
+    text-align: left;
+    font-size: 0.9em;
+    font-weight: 600;
+    text-decoration: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.nutrient__input::placeholder {
+    font-size: 0.9em;
+    font-weight: 300;
+}
+
+.nutrient__input:focus {
+    border: 1px solid black;
+}
+
+.nutrients div {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nutrient label {
+    flex: 0 0 4em;
+    width: 10em;
+}
+
+.nutrient__input-note {
+    margin-left: 0.4em;
+    font-size: 1em;
+    font-weight: 300;
+    font-style: italic;
+    color: #666;
+}
+
+/* ===== Hướng dẫn cụ thể từng bước ===== */
+
+.detailed-guide {
+    margin-top: 44px;
+}
+
+.step {
+    margin-bottom: 36px;
+    padding: 0 16px;
+}
+
+.step__label {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.35em 1em;
+    background-color: #FBC41B;
+    border: 2px solid #292929;
+    box-shadow: 3px 3px 0 #292929;
+    color: #333333;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.step p {
+    margin: 22px 0 0;
+    font-size: 1.15rem;
+    line-height: 1.4;
+}
+
+#detailed-steps-container {
+    padding: 0 20px;
+    margin: 0;
+}
+
+#detailed-steps-container li {
+    list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: flex-start;
+}
+
+.remove-step-btn--detailed {
+    font-size: 1em;
+    width: 6em;
+}
+
+/* ===== Khu vực nút Đăng tải và Lưu bản nháp ===== */
+
+.bottom-divider {
+  margin-bottom: 20px;
+  height: 8px;
+  background-color: #292929;
+}
+
+.upload-btn{
+    padding: 0.9em 1.1em;
+    margin-right: 1em;
+    background-color: #FBC41B;
+    border: 2px solid #292929;
+    box-shadow: 0.25em 0.25em 0 #292929;
+    color: #000000;
+    font-size: 1em;
+    font-weight: 800;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.upload-btn:hover {
+    transform: translate(-2px, -2px);
+    background-color: #dfa904;
+}
+
+.upload-btn:active {
+    transform: scale(0.98);
+}
+
+.draft-btn {
+    padding: 0.9em 1.1em;
+    background-color: #ffffff;
+    border: 1.8px solid #292929;
+    color: #000000;
+    font-size: 1em;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.draft-btn:hover {
+    background-color: #FBC41B;
+}
+
+.draft-btn:active {
+    transform: scale(0.97);
+}
+/* ===== Thanh mục lục tổng quan dính bên phải (TOC) ===== */
+
+/* Cố định thanh mục lục dưới header (top: 130px) giúp nhảy nhanh giữa các phần của biểu mẫu dài. */
+.recipe-sidebar {
+    position: sticky;
+    top: 130px; /* dưới header dính */
+}
+
+.toc {
+    padding: 16px 16px 20px;
+    background-color: #ffffff;
+    border: 2.5px solid #000000;
+    box-shadow: 8px 8px 0 #292929;
+}
+
+#toc-label {
+    margin: 0 0 22px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #FBC41B;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.toc__group {
+    margin-bottom: 14px;
+}
+
+.toc__group summary {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 8px 2px 12px;
+    border-left: 3px solid transparent;
+    color: #555555;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+    transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.toc__group summary::-webkit-details-marker {
+    display: none;
+}
+
+.toc__group summary::after {
+    content: "";
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid #333333;
+    transition: transform 0.3s ease;
+}
+
+.toc__group:not([open]) summary::after {
+    transform: rotate(-90deg);
+}
+
+.toc__group summary:hover {
+    color: #000000;
+}
+
+.is-active summary {
+    color: #000000;
+    border-left-color: #FBC41B;
+}
+
+.toc__sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 10px 0 0;
+    padding: 0 0 0 38px;
+    list-style: none;
+}
+
+.toc__sublist a {
+    color: #555555;
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.toc__sublist a:hover {
+    color: #000000;
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+
+.toc__sublist li {
+    position: relative;
+}
+
+/* Ô vuông vàng báo mục đang xem: luôn có sẵn, ẩn bằng scale(0) rồi bung ra khi .is-current */
+.toc__sublist .is-current::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -16px;
+    width: 8px;
+    height: 8px;
+    transform: translateY(-50%) scale(0);
+    background-color: #FBC41B;
+    transition: transform 0.3s ease;
+}
+
+.toc__sublist .is-current::before {
+    transform: translateY(-50%) scale(1);
+}
+
+.is-current a {
+    color: #000000;
+    font-weight: 700;
+}
+
+.toc__single {
+    display: block;
+    padding: 2px 8px 2px 12px;
+    border-left: 3px solid transparent;
+    color: #555555;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.toc__single:hover {
+    color: #000000;
+}
+
+.toc__single.is-current {
+    color: #000000;
+    border-left-color: #FBC41B;
+}
+
+/* ===== Điểm ngắt responsive cơ bản (1100px, 700px) ===== */
+
+/* Màn hình <= 1100px: chuyển lưới 2 cột thành 1 cột và đưa mục lục lên trên biểu mẫu (order: -1). */
+@media (max-width: 1100px) {
+    .recipe-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipe-sidebar {
+        position: static;
+        order: -1;
+    }
+
+    .toc {
+        box-shadow: 5px 5px 0 #292929;
+    }
+
+    .upload-form {
+        padding: 32px 36px 48px;
+    }
+}
+
+/* Điện thoại (<= 700px): thu gọn đệm khung và chuyển các hàng trường ngang sang xếp dọc. */
+@media (max-width: 700px) {
+    .recipe-page {
+        padding-top: 24px;
+    }
+
+    .upload-form {
+        padding: 24px 18px 36px;
+    }
+
+    .title h2 {
+        font-size: 1.6rem;
+        white-space: normal;
+    }
+
+    .recipe-rating-row {
+        flex-wrap: wrap;
+    }
+
+    .recipe-author-row {
+        flex-direction: column;
+    }
+
+    .recipe-meta,
+    .meta-line {
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+
+    .featured-review {
+        padding: 22px 18px;
+    }
+
+    .card__title-tag {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: auto;
+        margin: 24px -3px 0 -24px;
+        font-size: 1.5rem;
+    }
+
+    .card__image {
+        position: static;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        margin-top: 20px;
+    }
+
+    .card__body {
+        padding: 20px 20px 0;
+    }
+
+
+    .card__time-row {
+        flex-direction: column;
+    }
+
+    .card__buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .card__button {
+        font-size: 1.15rem;
+    }
+
+    #share-label {
+        font-size: 1.6rem;
+    }
+
+    .step {
+        padding: 0;
+    }
+
+    .step p {
+        font-size: 1rem;
+    }
+
+    .step__images {
+        grid-template-columns: 1fr;
+    }
+
+    .similar-recipes {
+        margin: 56px 0 0;
+    }
+
+    .similar-title-tag {
+        position: absolute;
+        margin: 0;
+        top: -26px;
+        left: -12px;
+        font-size: 1.2rem;
+    }
+
+    .similar-recipes__container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .comment__section {
+        padding: 0;
+    }
+
+    .review-form {
+        grid-template-columns: 52px minmax(0, 1fr);
+        column-gap: 12px;
+    }
+
+    .review-avatar {
+        width: 52px;
+        height: 52px;
+    }
+
+    .review-form__footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .comment__list {
+        padding-left: 0;
+    }
+
+    .comment.reply {
+        padding: 14px 12px 6px 10px;
+    }
+}
+/* ===== Kiểm tra hợp lệ, xem trước ảnh tải lên và thanh tiến trình ===== */
+
+[hidden] { display: none !important; }
+
+/* Danh sách thả xuống đồng bộ viền sắc nét với các ô nhập liệu khác trong biểu mẫu. */
+.select-input {
+    width: 100%;
+    margin-top: 5px;
+    padding: 10px 10px 10px 15px;
+    font-size: 1em;
+    border: 2px solid #696969;
+    border-radius: 0;
+    background-color: #ffffff;
+}
+.select-input:focus { outline: none; border-color: #000; }
+
+.field-error {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #c0261b;
+}
+.has-error { border-color: #c0261b !important; }
+#ingredient-picker.has-error, .gallery-previews.has-error { outline: 2px solid #c0261b; outline-offset: 4px; }
+
+.gallery-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.preview-item, .step__preview {
+    position: relative;
+    width: 140px;
+    height: 105px;
+    border: 2px solid #292929;
+    background: #fff;
+}
+.step__preview { margin: 10px 0; width: 200px; height: 150px; }
+.preview-item img, .step__preview img { width: 100%; height: 100%; object-fit: cover; }
+.preview-badge {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 2px 8px;
+    background: #FBC41B;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+.preview-remove {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 2px solid #292929;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.preview-remove:hover { background: #FBC41B; }
+/* Ô ảnh của từng bước: biểu tượng và nút chữ nằm cùng một hàng, khung tự cao theo nội dung */
+.step__image-upload {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px 20px;
+    min-height: 110px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+.step__image-upload .image-upload__icon { height: 52px; }
+
+.upload-status {
+    margin: 18px 0;
+    padding: 14px 18px;
+    border: 2px solid #292929;
+    background: #fff;
+    font-weight: 600;
+}
+.upload-status[data-kind="error"] { border-color: #c0261b; color: #c0261b; }
+.upload-status[data-kind="ok"] { border-color: #2b7a33; color: #2b7a33; }
+.upload-status__text { margin: 0; }
+.upload-progress { margin-top: 10px; height: 10px; background: #eee; border: 1px solid #292929; }
+.upload-progress__bar { height: 100%; width: 0; background: #FBC41B; transition: width 0.3s ease; }
+
+.upload-btn, .draft-btn { cursor: pointer; }
+.upload-btn:disabled, .draft-btn:disabled { opacity: 0.6; cursor: wait; }
+.draft-clear {
+    margin-left: 1em;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #444;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Điện thoại (<= 700px): thu nhỏ ảnh xem trước và cho các nút Đăng tải / Lưu nháp chiếm trọn chiều ngang. */
+@media (max-width: 700px) {
+    .preview-item { width: 100px; height: 75px; }
+    .upload-btn, .draft-btn { margin: 0 0 12px; width: 100%; }
+    .draft-clear { display: block; margin: 0; }
+}
+
+/* Màn hình <= 900px: xếp dọc hai cột thông tin chính và thời gian nấu, giữ min-width: 0 chống tràn. */
+@media (max-width: 900px) {
+    #main-info-section { flex-direction: column; gap: 1.5em; padding: 1.2em; }
+    #main-info, #time-input { min-width: 0; }
+}
+
+/* Màn hình <= 900px: xếp dọc bảng nhập dinh dưỡng và cho phép các tiêu đề dài tự xuống dòng. */
+@media (max-width: 900px) {
+    .nutrition-container { flex-direction: column; gap: 14px; padding: 14px; }
+    .nutrients { min-width: 0; font-size: 1em; }
+    .nutrients div { gap: 10px; }
+    .nutrient__input { width: 90px; }
+    .title { gap: 10px; }
+    .title h3, .title h2 { white-space: normal; overflow-wrap: anywhere; }
+    h3, h4, .start-from__title { white-space: normal; overflow-wrap: anywhere; }
+    .title .line { min-width: 20px; }
+    .ingredient-picker, .ingredient-picker * { max-width: 100%; }
+}
+
+/* Tablet nhỏ / điện thoại (<= 768px): ẩn thanh mục lục để tập trung tối đa diện tích cho biểu mẫu nhập. */
+@media (max-width: 768px) {
+  .recipe-sidebar { display: none; }
+}
+
+/* ===== Bắt đầu từ công thức mẫu / cải tiến ===== */
+
+/* Hộp nền kem viền đen cho phép nạp sẵn dữ liệu từ công thức hiện có để cải tiến (fork). */
+.start-from {
+    border: 3px solid black;
+    padding: 1.5em 2em;
+    margin-bottom: 2em;
+    background-color: #FFF8E1;
+}
+
+/* Tiêu đề khối dùng h2 (đúng thứ bậc sau h1) nhưng giữ cỡ chữ như các tiêu đề h3 khác */
+.start-from__title {
+    margin: 0 0 8px;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.start-from__row {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.start-from__row .select-input {
+    margin-top: 0;
+    max-width: 420px;
+}
+
+.start-from__btn,
+.region-apply-btn,
+.nutrition-auto__btn,
+.name-suggestions__item button {
+    background-color: white;
+    border: 2px solid black;
+    padding: 10px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.start-from__btn:hover,
+.region-apply-btn:hover,
+.nutrition-auto__btn:hover,
+.name-suggestions__item button:hover {
+    background-color: #FBC41B;
+    transform: translate(-3px, -3px);
+    box-shadow: 3px 3px 0 black;
+}
+
+.start-from__btn:active,
+.region-apply-btn:active,
+.nutrition-auto__btn:active,
+.name-suggestions__item button:active {
+    transform: scale(0.98);
+}
+
+.start-from__current {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-left: 5px solid #FBC41B;
+    background-color: white;
+}
+
+.start-from__current a {
+    color: black;
+    font-weight: 700;
+}
+
+/* ===== Gợi ý món đã có khi gõ tên ===== */
+
+/* Danh sách món trùng tên thả ngay dưới ô tiêu đề giúp người dùng chọn cải tiến thay vì tạo trùng lặp. */
+.name-suggestions {
+    list-style: none;
+    margin-top: 6px;
+    padding: 0;
+    border: 2px solid black;
+    background-color: white;
+}
+
+.name-suggestions__title {
+    padding: 8px 12px;
+    font-style: italic;
+    background-color: #FFF8E1;
+    border-bottom: 1px solid #696969;
+}
+
+.name-suggestions__item {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+}
+
+.name-suggestions__item + .name-suggestions__item {
+    border-top: 1px solid #d0d0d0;
+}
+
+.name-suggestions__item a {
+    color: black;
+    font-weight: 600;
+}
+
+.name-suggestions__item button {
+    padding: 6px 12px;
+    font-size: 0.8em;
+    flex-shrink: 0;
+}
+
+/* ===== Chọn vùng miền và áp dụng gợi ý ===== */
+
+.region-hint {
+    margin-top: 8px;
+    font-style: italic;
+    color: #393939;
+}
+
+.region-apply-btn {
+    width: fit-content;
+    margin-top: 8px;
+    padding: 6px 14px;
+    font-size: 0.85em;
+}
+
+/* ===== Ô nhập nhanh số lượng bước ===== */
+
+.step-count {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.step-count .small-input__label {
+    margin-bottom: 0;
+}
+
+.step-count__note {
+    margin-bottom: 0;
+}
+
+/* ===== Nút tự động tính chỉ số dinh dưỡng ===== */
+
+.nutrition-auto {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.nutrition-auto__btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.nutrition-auto__note {
+    flex: 1;
+    min-width: 220px;
+    font-size: 0.9em;
+    color: #393939;
+}
+
+/* ===== Xác thực công thức và responsive bổ sung ===== */
+
+.verify-box {
+    margin: 20px 0;
+}
+
+.verify-box__check {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.verify-box__check input {
+    width: 20px;
+    height: 20px;
+    accent-color: #FBC41B;
+}
+
+/* Điện thoại (<= 700px): xếp dọc hàng chọn công thức mẫu và từng dòng gợi ý trùng tên. */
+@media (max-width: 700px) {
+    .start-from {
+        padding: 1em;
+    }
+
+    .start-from__row {
+        flex-direction: column;
+    }
+
+    .name-suggestions__item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,514 @@
+/* Định dạng hộp thoại đăng nhập, đăng ký và xác nhận đăng xuất cho NomNom: dùng chung khung dialog, các trạng thái kiểm lỗi/tập trung, đăng nhập Google và điểm ngắt responsive ở 639px, 480px. */
+
+/* ===== Khung hộp thoại xác thực dùng chung ===== */
+
+/* Kiểu chung cho cả hai popup đăng nhập và đăng ký (khi ghép trang nạp kèm signup.css); dùng overscroll-behavior: contain để cuộn trong modal không kéo trang nền. */
+.site-auth {
+    --auth-yellow: #fbc41c;
+    --auth-ink: #000000;
+    --auth-link: #356f91;
+    --auth-error: #b42318;
+    box-sizing: border-box;
+    inset: 0;
+    width: 411.5px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #dedede;
+    border-radius: 2px;
+    background: white;
+    color: var(--auth-ink);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
+    font: 16px/1.5 "Inter", Arial, sans-serif;
+}
+/* Đảm bảo dialog đóng và phần tử [hidden] luôn ẩn hoàn toàn khỏi luồng hiển thị. */
+.site-auth:not([open]),
+.site-auth [hidden] {
+    display: none !important;
+}
+/* Hiệu ứng trượt nhẹ khi mở hộp thoại. */
+.site-auth[open] {
+    animation: site-auth-enter 0.18s ease-out;
+}
+/* Lớp phủ mờ phía sau dialog để làm nổi bật khung xác thực. */
+.site-auth::backdrop {
+    background: rgb(0 0 0 / 40%);
+}
+/* Cô lập box-sizing trong phạm vi popup để tránh xung đột với trang chủ thể. */
+.site-auth *,
+.site-auth *::before,
+.site-auth *::after {
+    box-sizing: border-box;
+}
+/* Vùng đệm nội dung chính, làm mốc tọa độ cho nút đóng góc phải trên. */
+.site-auth__content {
+    position: relative;
+    padding: 16px 40px 24px;
+}
+/* Giữ chiều cao tối thiểu đồng nhất cho popup đăng nhập theo thiết kế gốc. */
+.site-login .site-auth__content {
+    min-height: 469.5px;
+}
+/* Nút đóng kích thước 44x44px đạt chuẩn vùng chạm, nổi lên trên cùng bằng z-index: 1. */
+.site-auth__close {
+    position: absolute;
+    z-index: 1;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+    color: #292929;
+    cursor: pointer;
+}
+.site-auth__close svg {
+    width: 24px;
+    height: 24px;
+}
+/* Logo thương hiệu đặt giữa và nghiêng nhẹ -3.48deg đồng bộ với header/footer. */
+.site-auth__logo {
+    display: block;
+    width: 280px;
+    max-width: 100%;
+    height: 88px;
+    margin: 0 auto;
+    object-fit: contain;
+    transform: rotate(-3.48deg);
+}
+/* Tiêu đề chính của hộp thoại (Đăng nhập / Đăng ký). */
+.site-auth__title {
+    margin: 0 0 24px;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* ===== Biểu mẫu và các trường nhập liệu ===== */
+
+/* Xếp dọc các nhóm trường nhập liệu bằng Grid để kiểm soát khoảng cách đều nhau. */
+.site-auth__form {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+/* Nhóm nhãn + ô nhập; đặt min-width: 0 để ô nhập không làm tràn cột Grid. */
+.site-auth__field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+/* Nhãn trường nhập chỉ rộng vừa chữ để tránh bấm nhầm vùng trống. */
+.site-auth__label {
+    width: fit-content;
+    font-weight: 700;
+    line-height: 20px;
+}
+/* Ô nhập liệu cỡ chữ 16px (tránh iOS tự phóng to khi focus), viền sắc nét theo phong cách NomNom. */
+.site-auth__input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--auth-ink);
+    border-radius: 1px;
+    background: white;
+    color: var(--auth-ink);
+    font: inherit;
+    font-size: 16px;
+}
+/* Trạng thái tập trung và trạng thái báo lỗi kiểm tra hợp lệ cho ô nhập. */
+.site-auth__input:focus {
+    border-color: #806000;
+    outline: 2px solid rgb(251 196 28 / 35%);
+    outline-offset: 1px;
+}
+.site-auth__input[aria-invalid="true"] {
+    border-color: var(--auth-error);
+}
+.site-auth__input[aria-invalid="true"]:focus {
+    outline-color: rgb(180 35 24 / 20%);
+}
+/* Khung bọc ô mật khẩu để đặt nút ẩn/hiện tuyệt đối bên mép phải. */
+.site-auth__password {
+    position: relative;
+}
+/* Chừa khoảng đệm phải 44px cho nút con mắt không đè lên mật khẩu đang gõ. */
+.site-auth__password .site-auth__input {
+    padding-right: 44px;
+}
+/* Nút chuyển đổi hiển thị mật khẩu, căn giữa biểu tượng SVG bằng Grid. */
+.site-auth__password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 100%;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+}
+.site-auth__password-toggle svg {
+    width: 22px;
+    height: 22px;
+}
+/* Khi đang hiện mật khẩu thì ẩn nét gạch chéo trên biểu tượng con mắt. */
+.site-auth__password-toggle[aria-pressed="true"] .site-auth__eye-slash {
+    display: none;
+}
+/* Thông báo lỗi chi tiết dưới từng trường nhập. */
+.site-auth__error {
+    margin: 0;
+    color: var(--auth-error);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ===== Tùy chọn phụ, nút gửi và trạng thái ===== */
+
+/* Dòng tùy chọn phụ (canh phải cho liên kết "Quên mật khẩu?"). */
+.site-auth__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end; /* chỉ còn link "Quên mật khẩu?" (đã bỏ ô "Ghi nhớ tôi": phiên luôn giữ 30 ngày) */
+    gap: 4px 12px;
+    font-size: 16px;
+}
+/* Nhãn checkbox (dùng cho ô đồng ý điều khoản ở form đăng ký). */
+.site-auth__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 24px;
+    padding: 2px 0;
+    cursor: pointer;
+}
+.site-auth__check input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: #806000;
+}
+.site-auth__check input[aria-invalid="true"] {
+    outline: 1px solid var(--auth-error);
+    outline-offset: 2px;
+}
+/* Liên kết dạng chữ/nút trong popup (Quên mật khẩu, chuyển sang đăng ký/đăng nhập). */
+.site-auth__link {
+    display: inline;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--auth-link);
+    font: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.site-auth__link:hover {
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+/* Nút gửi chính màu vàng thương hiệu với bóng đổ cứng đặc trưng của NomNom. */
+.site-auth__submit {
+    width: 100%;
+    min-height: 50px;
+    padding: 8px 12px;
+    border: 1px solid var(--auth-ink);
+    border-radius: 1px;
+    background: var(--auth-yellow);
+    color: var(--auth-ink);
+    box-shadow: 2px 2px 0 var(--auth-ink);
+    font: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+.site-auth__submit:hover {
+    background: #eab615;
+}
+.site-auth__submit:active {
+    box-shadow: none;
+}
+/* Hộp thông báo trạng thái chung của form (ví dụ hướng dẫn khôi phục mật khẩu). */
+.site-auth__status {
+    margin: 0;
+    padding: 10px;
+    border-left: 3px solid var(--auth-yellow);
+    background: #fff8dc;
+    color: #414141;
+    font-size: 14px;
+}
+/* Dòng chuyển đổi qua lại giữa popup Đăng nhập và Đăng ký. */
+.site-auth__switch {
+    margin: 12px 0 0;
+    font-size: 16px;
+    text-align: center;
+}
+/* Viền tiêu điểm rõ ràng khi điều hướng bằng bàn phím trong hộp thoại. */
+.site-auth :is(button, a, input[type="checkbox"]):focus-visible {
+    outline: 2px solid #806000;
+    outline-offset: 3px;
+}
+
+/* ===== Trang xem thử độc lập ===== */
+
+/* Chỉ trang xem thử có class auth-preview; không tác động body của trang ghép. */
+.auth-preview {
+    min-height: 100vh;
+    margin: 0;
+    background: #f5f5ef;
+    color: #292929;
+    font: 16px/1.6 "Inter", Arial, sans-serif;
+}
+
+
+
+
+/* ===== Hiệu ứng mở hộp thoại và điểm ngắt responsive ===== */
+
+/* Hoạt ảnh hiện dần kèm trượt nhẹ 8px từ dưới lên khi mở modal. */
+@keyframes site-auth-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Điện thoại nhỏ (<= 480px): thu hẹp đệm ngang và mở rộng vùng chạm tối thiểu 44px. */
+@media (max-width: 480px) {
+    .site-auth__content {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+    .site-auth__title {
+        font-size: 28px;
+    }
+    .site-auth__input {
+        height: 44px;
+    }
+    .site-auth__options > .site-auth__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+/* Tắt hoạt ảnh và chuyển cảnh nếu hệ điều hành bật tùy chọn giảm chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+    .site-auth[open] {
+        animation: none;
+    }
+    .site-auth__submit {
+        transition: none;
+    }
+}
+
+/* ===== Biến thể hộp thoại xác nhận đăng xuất ===== */
+
+/* Thu gọn khoảng đệm và chuyển tiêu đề sang căn trái cho hộp thoại xác nhận ngắn gọn. */
+.site-auth--confirm .site-auth__content {
+    padding: 24px;
+}
+.site-auth--confirm .site-auth__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+}
+.site-auth__confirm-text {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 24px;
+}
+.site-auth__confirm-error {
+    margin: 8px 0 0;
+    color: var(--auth-error);
+    font-size: 14px;
+}
+/* Hàng nút Hủy và Xác nhận căn phải ở màn hình rộng. */
+.site-auth__confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+.site-auth__confirm-actions button {
+    min-width: 120px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--auth-ink);
+    border-radius: 1px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.site-auth__confirm-actions button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+/* Nút hủy hành động đăng xuất (nền trắng). */
+.site-auth__cancel {
+    background: white;
+    color: var(--auth-ink);
+}
+.site-auth__cancel:hover:not(:disabled) {
+    background: #f3f3f3;
+}
+/* Nút xác nhận đăng xuất (nền vàng nổi bật kèm bóng đổ cứng). */
+.site-auth__confirm-submit {
+    background: var(--auth-yellow);
+    color: var(--auth-ink);
+    box-shadow: 2px 2px 0 var(--auth-ink);
+}
+.site-auth__confirm-submit:hover:not(:disabled) {
+    background: #eab615;
+}
+.site-auth__confirm-submit:active {
+    box-shadow: none;
+}
+/* Màn hình nhỏ (<= 639px): chia đều hai nút Hủy và Xác nhận thành 2 cột bằng nhau. */
+@media (max-width: 639px) {
+    .site-auth__confirm-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .site-auth__confirm-actions button {
+        min-width: 0;
+    }
+}
+
+/* Trạng thái nút gửi bị vô hiệu hóa khi đang xử lý yêu cầu đăng nhập/đăng ký. */
+.site-auth__submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* ===== Khu vực đăng nhập bằng Google ===== */
+
+/* Google được dựng bằng nút chính thức; các kiểu này chỉ bố trí vùng bao ngoài và nút dự phòng. */
+.site-auth__google {
+    position: relative;
+    min-width: 0;
+}
+.site-auth__google-control {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+}
+.site-auth__google-mount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    min-width: 0;
+}
+/* Nút dự phòng khi SDK Google đang tải hoặc chưa sẵn sàng; lưới 3 cột giúp chữ luôn ở chính giữa. */
+.site-auth__google-fallback {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #747775;
+    border-radius: 1px;
+    background: white;
+    color: #1f1f1f;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+.site-auth__google-fallback:hover:not(:disabled) {
+    background: #f8f9fa;
+}
+.site-auth__google-fallback:focus-visible {
+    outline: 2px solid var(--auth-ink);
+    outline-offset: 3px;
+}
+.site-auth__google-fallback:disabled {
+    color: #5f6368;
+    cursor: wait;
+}
+.site-auth__google-logo {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+.site-auth__google-label {
+    min-width: 0;
+    text-align: center;
+}
+/* Vòng xoay chờ khi đang xác thực tài khoản Google. */
+.site-auth__google-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #dedede;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: site-auth-google-spin 700ms linear infinite;
+}
+/* Chuyển động xoay 360 độ liên tục cho spinner Google. */
+@keyframes site-auth-google-spin {
+    to { transform: rotate(360deg); }
+}
+/* Tắt xoay spinner và hiệu ứng nền nút Google khi người dùng chọn giảm chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+    .site-auth__google-spinner { animation: none; }
+    .site-auth__google-fallback { transition: none; }
+}
+/* Thông báo trạng thái/lỗi trả về từ quy trình đăng nhập Google. */
+.site-auth__google-status {
+    margin: 8px 0 0;
+    color: var(--auth-error);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+/* Ẩn trực quan thông báo tiến trình nhưng vẫn giữ cho trình đọc màn hình (sr-only). */
+.site-auth__google-status[data-tone="progress"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+/* Đường kẻ phân cách có chữ ở giữa ("hoặc") ngăn nút Google với form email/mật khẩu. */
+.site-auth__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 4px;
+    color: #666;
+    font-size: 13px;
+    text-align: center;
+}
+.site-auth__divider::before,
+.site-auth__divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #dedede;
+}

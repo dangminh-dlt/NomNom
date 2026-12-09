@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi">
   <head>
+    <!-- Siêu dữ liệu SEO, Open Graph và biểu tượng trang Bộ lọc nguyên liệu tủ lạnh. -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Công thức theo nguyên liệu tủ lạnh | NomNom</title>
@@ -10,27 +11,34 @@
     <meta property="og:title" content="Công thức theo nguyên liệu tủ lạnh - NomNom" />
     <meta property="og:description" content="Chọn nguyên liệu đang có trong tủ lạnh để NomNom gợi ý món ăn phù hợp." />
     <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/components/filter.css">
-    <link rel="stylesheet" href="/css/pages/fridge.css">
+    <!-- CSS nền tảng (tokens), component bộ lọc (filter.css) và bố cục trang tủ lạnh. -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/components/filter/filter.css">
+    <link rel="stylesheet" href="/styles/pages/fridge.css">
+    <!-- Tải trước phông Inter và tệp dữ liệu tĩnh db.json. -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
     <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-    <link rel="stylesheet" href="/css/components/footer.css">
-    <link rel="stylesheet" href="/css/components/login.css">
-    <link rel="stylesheet" href="/css/components/signup.css">
-    <script src="/js/store.js" defer></script>
-    <script src="/js/data.js" defer></script>
-    <script src="/js/pages/listing.js" defer></script>
-    <script src="/js/components/header.js" defer></script>
-    <script src="/js/components/back-to-top.js" defer></script>
-    <script src="/js/components/fit-names.js" defer></script>
-    <script src="/js/components/filter.js" defer></script>
-    <script src="/js/components/auth.js" defer></script>
-    <script src="/js/components/login.js" defer></script>
-    <script src="/js/components/signup.js" defer></script>
-    <script src="/js/pages/fridge.js" defer></script>
+    <!-- CSS dùng chung cho header, footer và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+    <link rel="stylesheet" href="/components/footer/footer.css">
+    <link rel="stylesheet" href="/components/auth/login.css">
+    <link rel="stylesheet" href="/components/auth/signup.css">
+    <!-- Thứ tự tải JS (defer): routes → store → data → listing.js → các component dùng chung, filter.js, auth → fridge.js. -->
+    <script src="/utils/routes.js" defer></script>
+    <script src="/services/store.js" defer></script>
+    <script src="/services/data.js" defer></script>
+    <script src="/utils/listing.js" defer></script>
+    <script src="/components/header/header.js" defer></script>
+    <script src="/components/back-to-top/back-to-top.js" defer></script>
+    <script src="/utils/fit-names.js" defer></script>
+    <script src="/components/filter/filter.js" defer></script>
+    <script src="/components/auth/auth.js" defer></script>
+    <script src="/components/auth/login.js" defer></script>
+    <script src="/components/auth/signup.js" defer></script>
+    <script src="/scripts/pages/fridge.js" defer></script>
   </head>
   <body data-page="fridge">
+    <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
     <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -129,16 +137,19 @@
         </div>
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
+    <!-- Nội dung chính trang Tủ lạnh (data-page="fridge"); fridge.js xử lý biểu mẫu lọc và nạp danh sách món mới nhất. -->
     <main class="fridge-page">
 
+      <!-- Banner tiêu đề giới thiệu tính năng tìm công thức theo nguyên liệu trong tủ lạnh. -->
       <section class="category-hero-pattern">
         <h1 class="hero__stroke-title">CÔNG THỨC THEO NGUYÊN LIỆU TỦ LẠNH</h1>
         <p class="hero__subtitle">Chọn các nguyên liệu bạn đang có sẵn để khám phá món ăn có thể nấu ngay</p>
       </section>
 
       <div class="fridge-content">
-        <!-- ===== BỘ LỌC ===== -->
+        <!-- Khu vực bộ lọc nguyên liệu và nhãn; filter.js đóng/mở nhóm, fridge.js xử lý ô "Khác" và gửi tham số sang /pages/fridge-results.html. -->
         <section class="filter-sidebar">
+          <!-- Biểu mẫu chọn 4 nhóm nguyên liệu và 3 nhóm nhãn; gửi GET tới trang kết quả tủ lạnh. -->
           <form action="/pages/fridge-results.html" method="get">
             <h2 class="filter-sidebar__title">BỘ LỌC</h2>
             <p class="filter-sidebar__hint">Chọn nguyên liệu bạn có (có thể lọc thêm theo chế độ ăn, vùng miền, ngân sách), rồi bấm nút bên dưới.</p>
@@ -240,7 +251,7 @@
           </form>
         </section>
 
-        <!-- ===== DANH SÁCH MÓN ĂN ===== -->
+        <!-- Danh sách công thức mới nhất hiển thị mặc định trước khi lọc; fridge.js nạp dữ liệu và dựng thẻ vào #latest-list. -->
         <section class="food-section">
           <div class="food-heading">
             <h2>CÔNG THỨC MỚI NHẤT</h2>
@@ -252,6 +263,7 @@
       </div>
 
     </main>
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -318,6 +330,7 @@
         </div>
     </footer>
     <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -367,6 +380,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

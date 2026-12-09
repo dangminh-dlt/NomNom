@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <!-- Siêu dữ liệu SEO, Open Graph và biểu tượng trang Về chúng tôi. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Về chúng tôi | NomNom</title>
@@ -10,22 +11,29 @@
     <meta property="og:title" content="Về chúng tôi - NomNom" />
     <meta property="og:description" content="Giới thiệu NomNom: câu chuyện, giá trị, nhóm thực hiện, hướng dẫn sử dụng, góp ý và thông tin liên hệ." />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/pages/about.css">
+  <!-- CSS nền tảng (tokens) và bố cục riêng của trang Về chúng tôi. -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/pages/about.css">
+  <!-- Tải trước phông Inter và tệp dữ liệu tĩnh db.json. -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
   <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-  <link rel="stylesheet" href="/css/components/footer.css">
-  <link rel="stylesheet" href="/css/components/login.css">
-  <link rel="stylesheet" href="/css/components/signup.css">
-  <script src="/js/store.js" defer></script>
-  <script src="/js/data.js" defer></script>
-  <script src="/js/components/header.js" defer></script>
-  <script src="/js/components/back-to-top.js" defer></script>
-  <script src="/js/components/auth.js" defer></script>
-  <script src="/js/components/login.js" defer></script>
-  <script src="/js/components/signup.js" defer></script>
+  <!-- CSS dùng chung cho header, footer và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+  <link rel="stylesheet" href="/components/footer/footer.css">
+  <link rel="stylesheet" href="/components/auth/login.css">
+  <link rel="stylesheet" href="/components/auth/signup.css">
+  <!-- Thứ tự tải JS (defer): routes → store → data → các component header, back-to-top và auth. -->
+  <script src="/utils/routes.js" defer></script>
+  <script src="/services/store.js" defer></script>
+  <script src="/services/data.js" defer></script>
+  <script src="/components/header/header.js" defer></script>
+  <script src="/components/back-to-top/back-to-top.js" defer></script>
+  <script src="/components/auth/auth.js" defer></script>
+  <script src="/components/auth/login.js" defer></script>
+  <script src="/components/auth/signup.js" defer></script>
 </head>
 <body>
+    <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
     <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -125,9 +133,11 @@
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
 
+  <!-- Nội dung chính trang giới thiệu NomNom với các neo #huong-dan, #faq, #gop-y liên kết từ header và footer. -->
   <main class="container">
     <p class="breadcrumb"><a href="/">Trang chủ</a> / Về chúng tôi</p>
 
+    <!-- Phần mở đầu giới thiệu thông điệp NomNom cùng hình minh họa đĩa thức ăn. -->
     <section class="hero">
       <div class="hero__content">
         <p class="eyebrow">VỀ CHÚNG TÔI</p>
@@ -145,6 +155,7 @@
       </div>
     </section>
 
+    <!-- Câu chuyện khởi nguồn của dự án NomNom. -->
     <section class="story">
       <div class="heading-row"><h2 class="tag tag--33 tag--sentence">Câu chuyện của chúng tôi</h2><span class="rule"></span></div>
       <div class="story__body">
@@ -157,6 +168,7 @@
       </div>
     </section>
 
+    <!-- Ba giá trị cốt lõi mà NomNom hướng tới. -->
     <section class="values">
       <div class="values__head">
         <h2 class="tag tag--33 tag--sentence">Một căn bếp, nhiều điều tốt đẹp</h2>
@@ -169,6 +181,7 @@
       </div>
     </section>
 
+    <!-- Hướng dẫn sử dụng 3 bước từ nguyên liệu tủ lạnh đến bàn ăn (neo #huong-dan). -->
     <section class="how" id="huong-dan">
       <div class="heading-row"><h2 class="tag tag--33">TỪ TỦ LẠNH ĐẾN BÀN ĂN</h2><span class="rule"></span></div>
       <ol class="steps">
@@ -178,6 +191,7 @@
       </ol>
     </section>
 
+    <!-- Danh sách 5 thành viên Nhóm 11 thực hiện đồ án và hạng mục phụ trách. -->
     <section class="team">
       <div class="heading-row"><h2 class="tag tag--33 tag--team">NHÓM THỰC HIỆN</h2><span class="rule"></span></div>
       <p class="team-intro">Nhóm 11 · 5 thành viên cùng xây dựng NomNom, để trả lời câu hỏi “Hôm nay ăn gì?”.</p>
@@ -189,6 +203,7 @@
         <article class="member"><div class="member__banner"></div><div class="member__avatar" aria-hidden="true">NT</div><h3>Nguyễn Quốc Thịnh</h3><p class="member__role">Header, footer, đăng nhập, đăng ký</p><p class="member__mssv">MSSV 24521695</p></article>
       </div>
     </section>
+    <!-- Câu hỏi thường gặp dạng đóng/mở bằng thẻ details (neo #faq). -->
     <section class="faq" id="faq">
       <div class="heading-row"><h2 class="tag tag--33">CÂU HỎI THƯỜNG GẶP</h2><span class="rule"></span></div>
       <div class="faq__list">
@@ -198,12 +213,14 @@
       </div>
     </section>
 
+    <!-- Khối chuyển hướng sang trang Liên hệ / Góp ý (/contact.html). -->
     <section class="contact" id="gop-y">
       <div class="heading-row"><h2 class="tag tag--33" id="lien-he">GÓP Ý</h2><span class="rule"></span></div>
       <p>Bạn có góp ý hoặc câu hỏi? <a href="/contact.html">Mở trang Liên hệ</a>.</p>
     </section>
   </main>
 
+  <!-- Banner kêu gọi hành động cuối trang dẫn tới bộ lọc tủ lạnh (/pages/fridge.html). -->
   <section class="cta">
     <div>
       <h2>Tủ lạnh của bạn đang có gì?</h2>
@@ -212,6 +229,7 @@
     <a class="btn btn--dark" href="/pages/fridge.html">Tìm món từ nguyên liệu →</a>
   </section>
 
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -278,6 +296,7 @@
         </div>
     </footer>
     <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -327,6 +346,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

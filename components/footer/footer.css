@@ -1,0 +1,187 @@
+/* Định dạng chân trang (footer) dùng chung cho NomNom: đường kẻ ngăn cách trên cùng, bố cục cột thương hiệu - liên kết - pháp lý và điểm ngắt responsive ở 900px, 1400px. */
+
+/* ===== Khung chân trang và đường kẻ trang trí ===== */
+
+/* Khung chân trang căn giữa theo cột dọc, giữ chiều cao tối thiểu 418px và position: relative làm mốc cho đường kẻ trên cùng. */
+.site-footer {
+    background-color: white;
+    font-family: "Inter", Arial, Helvetica, sans-serif;
+    margin: 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+
+    height: auto;
+    min-height: 418px;
+    padding: 67px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    position: relative;
+}
+/* Figma: Divider / Top, 1252 x 1px, màu #DEDEDE, cách đỉnh footer 30px. */
+.site-footer__divider {
+    display: block;
+    position: absolute;
+    top: 30px;             /* Khoảng cách từ đỉnh footer */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1252px;        /* Chiều dài đường xám */
+    max-width: calc(100% - 48px);
+    height: 1px;          /* Độ dày đường xám */
+    color: #DEDEDE;       /* Màu đường xám */
+    pointer-events: none;
+}
+
+/* Figma: Accent / Egg yellow, 32 x 3px, cách chữ phía trên 12px. */
+.site-footer__heading-line {
+    display: block;
+    width: 32px;          /* Chiều dài nét vàng */
+    height: 3px;          /* Độ dày nét vàng */
+    margin-top: 12px;     /* Khoảng cách từ chữ tới nét vàng */
+    color: #FBC41C;       /* Màu nét vàng */
+    pointer-events: none;
+}
+
+/* ===== Bố cục cột nội dung, thương hiệu và liên kết ===== */
+
+/* Thiết lập màu liên kết mặc định trong chân trang không gạch chân. */
+.site-footer a {
+    color: black;
+    text-decoration: none;
+}
+/* Khung chứa các cột thông tin giới hạn bề rộng tối đa 1252px theo lưới Figma. */
+.footer-container {
+    width: 100%;
+    max-width: 1252px;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: start;
+    gap: 32px;
+}
+/* Cho phép từng cột co lại bình thường trong flex container mà không đẩy tràn ngang. */
+.footer-container > div {
+    min-width: 0;
+}
+/* Cột giới thiệu thương hiệu; kéo lên -20px để phần chữ ngang hàng với tiêu đề các cột liên kết. */
+.site-footer__brand {
+    width: 100%;
+    max-width: 400px;
+    margin-top: -20px;
+}
+/* Danh sách liên kết xếp dọc trong mỗi cột của chân trang. */
+.site-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.site-footer__links img{
+    margin-right: 5px;
+}
+/* Liên kết có biểu tượng (mạng xã hội): biểu tượng và tên cùng một hàng */
+.site-footer__links a:has(> img) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.site-footer__links a:has(> img) img {
+    margin-right: 0;
+    flex: none;
+}
+/* Khung logo thương hiệu ở góc trái trên cùng của chân trang. */
+.site-footer__logo-box {
+    display: flex;
+    align-items: center;
+    height: 106px;
+    width: 239px;
+    max-width: 100%;
+
+}
+/* Logo NomNom nghiêng -3.48deg đồng bộ với header. */
+.site-footer__logo {
+    height: 59.47px;
+    width: fit-content;
+    transform: rotate(-3.48deg);
+}
+
+/* ===== Thanh thông tin bản quyền và pháp lý ===== */
+
+.site-footer__legal {
+    /* Nằm sau nội dung, tự đẩy chiều cao footer khi các link xuống hàng. */
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 700px;
+    font-size: 14px;
+    color: gray;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+.site-footer__copyright {
+    margin: 0;
+}
+.site-footer__legal a{
+    font-size: inherit;
+    color: inherit;
+}
+
+/* ===== Điểm ngắt responsive cho tablet và di động ===== */
+
+/* Màn hình <= 900px: xếp các cột chân trang theo chiều dọc để dễ đọc trên điện thoại. */
+@media (max-width: 900px) {
+    .footer-container {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 24px;
+    }
+
+    .footer-container > div {
+        flex: 0 1 auto;
+        width: 100%;
+    }
+
+    .site-footer__legal {
+        gap: 12px 20px;
+    }
+}
+
+/* ===== Kiểu chữ, màu sắc theo Figma và màn hình rộng ===== */
+
+/* Cỡ chữ và màu theo Figma (Footer Full). */
+.site-footer__heading {
+    font-size: 20px;
+    line-height: 30px;
+    color: #141414;
+}
+.site-footer__tagline {
+    font-size: 21px;
+}
+.site-footer__links a {
+    font-size: 17px;
+    line-height: 1.5;
+}
+.site-footer__legal {
+    font-size: 13px;
+    color: #6b7078;
+}
+.site-footer a,
+.site-footer__tagline {
+    color: #141414;
+}
+.site-footer__description {
+    font-size: 18px;
+    color: #141414;
+}
+.site-footer__legal a {
+    color: #6b7078;
+}
+/* Màn hình rộng (>= 1400px): chừa thêm lề trái 51px cho cột Công thức khớp bố cục 1920px. */
+@media (min-width: 1400px) {
+    .site-footer__recipes { margin-left: 51px; }
+}

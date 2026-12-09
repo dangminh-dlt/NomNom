@@ -1,0 +1,66 @@
+/* Định dạng thanh phân trang (pagination) dùng chung cho NomNom (trang Danh mục món ăn, Công thức theo tủ lạnh): hàng nút số trang, trạng thái rê chuột/đang chọn (.is-active), dấu ba chấm và mở rộng cỡ chữ ở >= 1400px. */
+
+/* ===== Khung thanh phân trang và nút số trang ===== */
+
+/* Căn giữa dãy nút chuyển trang theo hàng ngang với khoảng cách đều nhau. */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* Từng nút số trang có viền trong suốt sẵn để khi hover/active đổi sang viền đen không bị nhảy kích thước. */
+.pagination__link {
+    min-width: 32px;
+    height: 34px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #292929;
+    text-decoration: none;
+    background-color: transparent;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* ===== Trạng thái tương tác và trang hiện tại ===== */
+
+/* Rê chuột vào nút trang (trừ dấu ba chấm): bật nền kem nhạt, viền đen và bóng đổ nổi. */
+.pagination__link:hover:not(.pagination__link--dots) {
+    background-color: #FFF9E5;
+    border-color: #292929;
+    transform: translate(-0.06em, -0.06em);
+    box-shadow: 0.15em 0.15em 0 #292929;
+}
+
+/* Đánh dấu trang hiện tại bằng nền vàng thương hiệu và bóng đổ cứng cố định. */
+.pagination__link.is-active {
+    background-color: #FBC41B;
+    color: #000000;
+    border: 2px solid #292929;
+    box-shadow: 0.18em 0.18em 0 #292929;
+}
+
+/* Hiệu ứng nhấn nhẹ xuống và thu bóng khi bấm chuột. */
+.pagination__link:active:not(.pagination__link--dots) {
+    transform: scale(0.95);
+    box-shadow: none;
+}
+
+/* Dấu ba chấm rút gọn danh sách trang: không tương tác nên giữ con trỏ mặc định. */
+.pagination__link--dots {
+    cursor: default;
+}
+
+/* ===== Điểm ngắt responsive cho màn hình rộng (>= 1400px) ===== */
+
+/* Phóng to chữ số phân trang lên 25px đúng chuẩn Figma desktop lớn. */
+@media (min-width: 1400px) {
+    .pagination__link { font-size: 25px; font-weight: 700; color: #000; }
+}

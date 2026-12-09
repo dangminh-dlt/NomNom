@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <!-- Siêu dữ liệu SEO, Open Graph và biểu tượng trang Lượt đánh giá của tôi. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đánh giá - Góc của tôi | NomNom</title>
@@ -10,24 +11,31 @@
     <meta property="og:title" content="Đánh giá - Góc của tôi | NomNom" />
     <meta property="og:description" content="Góc cá nhân trên NomNom: tổng quan, công thức đã lưu, đã đăng tải, đã đánh giá và lịch sử xem." />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
-    <link rel="stylesheet" href="/css/pages/account.css">
+  <!-- CSS nền tảng (tokens) và bố cục dùng chung cho các trang Góc của tôi (account.css). -->
+    <link rel="stylesheet" href="/styles/tokens.css">
+    <link rel="stylesheet" href="/styles/pages/account.css">
+  <!-- Tải trước phông Inter và tệp dữ liệu tĩnh db.json. -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-variable.woff2" crossorigin>
   <link rel="preload" as="fetch" href="/data/db.json" crossorigin>
-    <link rel="stylesheet" href="/css/components/header.css">
-  <link rel="stylesheet" href="/css/components/footer.css">
-  <link rel="stylesheet" href="/css/components/login.css">
-  <link rel="stylesheet" href="/css/components/signup.css">
-  <script src="/js/store.js" defer></script>
-  <script src="/js/data.js" defer></script>
-  <script src="/js/pages/account.js" defer></script>
-  <script src="/js/components/header.js" defer></script>
-  <script src="/js/components/back-to-top.js" defer></script>
-  <script src="/js/components/auth.js" defer></script>
-  <script src="/js/components/login.js" defer></script>
-  <script src="/js/components/signup.js" defer></script>
+  <!-- CSS dùng chung cho header, footer và hộp thoại xác thực. -->
+    <link rel="stylesheet" href="/components/header/header.css">
+  <link rel="stylesheet" href="/components/footer/footer.css">
+  <link rel="stylesheet" href="/components/auth/login.css">
+  <link rel="stylesheet" href="/components/auth/signup.css">
+  <!-- Thứ tự tải JS (defer): routes → store → data → account.js → các component header, back-to-top và auth. -->
+  <script src="/utils/routes.js" defer></script>
+  <script src="/services/store.js" defer></script>
+  <script src="/services/data.js" defer></script>
+  <script src="/scripts/pages/account.js" defer></script>
+  <script src="/components/header/header.js" defer></script>
+  <script src="/components/back-to-top/back-to-top.js" defer></script>
+  <script src="/components/auth/auth.js" defer></script>
+  <script src="/components/auth/login.js" defer></script>
+  <script src="/components/auth/signup.js" defer></script>
 </head>
 <body class="user-page user-page--reviewed">
 
+    <!-- Thanh điều hướng dùng chung; header.js điều khiển menu di động, trạng thái tài khoản và thanh tìm kiếm. -->
     <header class="site-header" data-nomnom-header>
         <div class="header-container">
             <div class="site-header__logo-box">
@@ -127,7 +135,7 @@
         <p class="site-header__status" role="status" aria-live="polite" hidden></p>
     </header>
 
-  <!-- BANNER HỒ SƠ -->
+  <!-- Banner hồ sơ người dùng; account.js điền tên hiển thị, ảnh đại diện và xử lý đổi ảnh. -->
   <section class="profile-banner" aria-label="Hồ sơ người dùng">
     <div class="profile-banner__bg" aria-hidden="true"><img src="/images/account/banner.png" alt=""></div>
     <div class="u-wrap profile-banner__row">
@@ -142,9 +150,11 @@
     </div>
   </section>
 
+  <!-- Nội dung chính trang Lượt đánh giá; account.js nạp toàn bộ nhận xét người dùng đã gửi. -->
   <main class="user-main" id="main-content">
     <h1 class="sr-only">Lượt đánh giá</h1>
 
+    <!-- Thanh tab chuyển giữa 5 trang con trong Góc của tôi. -->
     <nav class="user-tabs u-wrap" aria-label="Góc của tôi">
         <a class="user-tabs__tab" href="/pages/account/overview.html">TỔNG QUAN</a>
         <a class="user-tabs__tab" href="/pages/account/saved.html">ĐÃ LƯU</a>
@@ -156,6 +166,7 @@
 
     <div class="u-wrap user-content">
 
+    <!-- Danh sách lượt đánh giá dạng cuộn (.cmt__scroll, [data-kind="reviews"]) do account.js dựng. -->
     <section class="u-section" aria-labelledby="h-reviews">
       <div class="u-heading"><h2 id="h-reviews">LƯỢT ĐÁNH GIÁ</h2><span class="u-heading__line" aria-hidden="true"></span></div>
       <div class="cmt__scroll" tabindex="0" role="region" aria-label="Danh sách lượt đánh giá">
@@ -164,6 +175,7 @@
     </section>
     </div>
   </main>
+    <!-- Chân trang dùng chung gồm thương hiệu, liên kết điều hướng, mạng xã hội và chính sách pháp lý. -->
     <footer class="site-footer">
         <!-- Đường phân cách phía trên footer: màu và kích thước chỉnh trong CSS. -->
         <svg class="site-footer__divider" width="1252" height="1" aria-hidden="true" focusable="false">
@@ -230,6 +242,7 @@
         </div>
     </footer>
     <!-- NOMNOM AUTH START -->
+    <!-- Hộp thoại đăng nhập; auth.js điều phối đóng/mở, login.js kiểm tra biểu mẫu và đăng nhập qua NomNom.data. -->
     <dialog class="site-auth site-login" id="site-login__dialog" data-nomnom-login aria-labelledby="site-login__title"
         lang="vi">
         <div class="site-auth__content">
@@ -279,6 +292,7 @@
         </div>
     </dialog>
 
+    <!-- Hộp thoại đăng ký tài khoản; auth.js điều phối hộp thoại, signup.js kiểm tra biểu mẫu và tạo tài khoản qua NomNom.data. -->
     <dialog class="site-auth site-signup" id="site-signup__dialog" data-nomnom-signup aria-labelledby="site-signup__title"
         lang="vi">
         <div class="site-auth__content">

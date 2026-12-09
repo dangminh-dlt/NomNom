@@ -1,0 +1,40 @@
+/* Design tokens dùng chung toàn bộ website NomNom (tổ chức theo chuẩn styles/tokens.css của Etsubi).
+   Tập trung màu thương hiệu, màu chữ, nền, phông chữ, bo góc, bóng đổ và thứ tự lớp (z-index)
+   để các component và trang con kế thừa thống nhất mà không phải lặp mã màu cứng. */
+
+:root {
+  /* ===== Bảng màu thương hiệu & ngữ nghĩa ===== */
+  --nn-color-brand: #fbc41c;
+  --nn-color-brand-hover: #f0b60c;
+  --nn-color-brand-soft: #fff8df;
+  --nn-color-ink: #1f1f1f;
+  --nn-color-ink-strong: #000000;
+  --nn-color-ink-muted: #5c5c5c;
+  --nn-color-surface: #ffffff;
+  --nn-color-surface-muted: #f7f7f7;
+  --nn-color-border: #dedede;
+  --nn-color-danger: #c62828;
+  --nn-color-success: #2e7d32;
+
+  /* ===== Phông chữ ===== */
+  --nn-font-sans: "Inter", Arial, Helvetica, sans-serif;
+  --nn-font-display: "Anton", Impact, sans-serif;
+
+  /* ===== Bo góc ===== */
+  --nn-radius-sm: 6px;
+  --nn-radius-md: 12px;
+  --nn-radius-lg: 18px;
+  --nn-radius-pill: 9999px;
+
+  /* ===== Bóng đổ ===== */
+  --nn-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --nn-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --nn-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.22);
+
+  /* ===== Kích thước bố cục & thứ tự lớp (z-index) ===== */
+  --nn-container-max: 1252px;
+  --nn-header-height: 80px;
+  --nn-z-header: 1000;
+  --nn-z-floating: 1100;
+  --nn-z-dialog: 1200;
+}

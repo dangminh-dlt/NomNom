@@ -1,0 +1,107 @@
+/* Định dạng bổ sung dùng chung cho các trang danh sách (Danh mục món ăn và Tìm kiếm) của NomNom: nút radio tùy biến trong bộ lọc, thanh công cụ đếm/sắp xếp kết quả, khung chờ tải (skeleton shimmer), trạng thái phân trang, nhãn đủ/thiếu nguyên liệu và điểm ngắt ở 480px. */
+
+/* ===== Nút chọn đơn (radio) và đặt lại trong bộ lọc ===== */
+
+/* Radio tròn tùy biến bằng appearance: none đồng bộ với checkbox của filter.css. */
+.filter-group__panel input[type="radio"] {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 2.5px solid #3a3a3a;
+    border-radius: 50%;
+    background-color: #ffffff;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+.filter-group__panel input[type="radio"]:hover { border-color: #FBC41B; }
+.filter-group__panel input[type="radio"]:checked {
+    background-color: #FBC41B;
+    box-shadow: inset 0 0 0 3px #ffffff;
+}
+/* Đẩy số lượng món của từng tùy chọn lọc sang mép phải nhãn. */
+.filter-group__panel label small { margin-left: auto; font-weight: 500; color: #666; }
+/* Nút xóa toàn bộ điều kiện lọc đang áp dụng. */
+.filter-sidebar__reset {
+    display: inline-block;
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: #292929;
+}
+.filter-sidebar__reset:hover {
+    text-decoration: none;
+}
+
+/* ===== Thanh công cụ đếm và sắp xếp kết quả ===== */
+
+/* Hàng hiển thị tổng số công thức tìm thấy bên trái và các ô chọn sắp xếp/lọc bên phải. */
+.result-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+.result-toolbar__count { margin: 0; font-weight: 700; }
+.result-toolbar__sort, .result-toolbar__filter { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+.result-toolbar select {
+    padding: 6px 10px;
+    font: inherit;
+    font-weight: 600;
+    border: 2px solid #292929;
+    background: #fffdf5;
+}
+.result-toolbar__controls { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+/* ===== Thông báo rỗng/lỗi và khung chờ tải (skeleton) ===== */
+
+/* Khung thông báo khi không có kết quả hoặc tải dữ liệu thất bại kèm nút thử lại. */
+.grid-message {
+    padding: 32px 12px;
+    text-align: center;
+    font-weight: 600;
+}
+.grid-message button {
+    margin-left: 8px;
+    padding: 6px 14px;
+    font: inherit;
+    font-weight: 800;
+    border: 2px solid #292929;
+    background: #FBC41B;
+    cursor: pointer;
+}
+/* Thẻ khung chờ (skeleton) chặn tương tác chuột và chạy hiệu ứng ánh sáng quét ngang. */
+.similar-card.is-skeleton { pointer-events: none; }
+.skeleton__img, .skeleton__line {
+    background: linear-gradient(90deg, #eee 25%, #f7f3e4 50%, #eee 75%);
+    background-size: 200% 100%;
+    animation: nn-shimmer 1.2s infinite linear;
+}
+.skeleton__img { width: 100%; aspect-ratio: 1 / 1; margin-bottom: 6px; }
+.skeleton__line { display: block; height: 14px; margin-top: 4px; }
+.skeleton__line.skeleton__line--short { width: 55%; }
+@keyframes nn-shimmer { to { background-position: -200% 0; } }
+
+/* ===== Trạng thái phân trang, nhãn nguyên liệu và responsive ===== */
+
+.pagination { flex-wrap: wrap; }
+/* Nút trước/sau ở trang đầu/cuối: vẫn hiện như Figma nhưng mờ và chặn bấm chuột. */
+.pagination__link.is-disabled { opacity: 0.4; pointer-events: none; }
+/* Nhãn "Đủ nguyên liệu" (xanh lá) / "Thiếu nguyên liệu" (vàng) trên thẻ món, đồng bộ trang Tủ lạnh. */
+.recipe-status {
+    align-self: flex-start;
+    padding: 2px 8px;
+    background-color: #80df74;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #000000;
+    text-decoration: none;
+}
+.recipe-status.recipe-status--missing { background-color: #fbc41b; }
+/* Điện thoại (<= 480px): xếp số đếm và bộ chọn sắp xếp thành cột dọc canh trái. */
+@media (max-width: 480px) {
+    .result-toolbar { flex-direction: column; align-items: flex-start; }
+}

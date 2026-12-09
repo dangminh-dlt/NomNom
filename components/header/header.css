@@ -1,0 +1,708 @@
+/* Định dạng thanh đầu trang (header) dùng chung và nút về đầu trang cho NomNom: khai báo font Inter, thanh điều hướng dính (sticky), menu thả xuống, thanh tìm kiếm, nút cuộn lên đầu và điểm ngắt responsive (1400px, 1200px, 1120px, 700px). */
+
+/* ===== Khai báo font chữ và kế thừa toàn cục ===== */
+
+/* Font Inter (biến thể 100-900) tự lưu trong dự án: khai báo một lần ở đây vì mọi trang đều nạp header.css. */
+@font-face {
+    font-family: "Inter";
+    src: url("/fonts/inter-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Nút và ô nhập mặc định dùng font hệ thống (Arial); cho kế thừa Inter của trang để không bị lệch font. */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* ===== Khung thanh đầu trang dính và logo ===== */
+
+/* Thanh đầu trang dính cố định ở mép trên (sticky, z-index: 100) để luôn truy cập nhanh khi cuộn trang. */
+.site-header {
+    --site-header-height: 76px;
+    background-color: white;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap:20px;
+    min-height: var(--site-header-height);
+    height: auto;
+    width: 100%;
+    font-size: 20px;
+    font-family: "Inter", Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    color: black;
+    position: sticky;
+    box-shadow: 0 4px 4px rgba(41, 41, 41, 0.25);
+    top: 0;
+    z-index: 100;
+    box-sizing: border-box;
+}
+/* Cô lập box-sizing trong phạm vi header để giữ kích thước chuẩn trên mọi trang ghép. */
+.site-header *,
+.site-header *::before,
+.site-header *::after {
+    box-sizing: border-box;
+}
+.site-header button {
+    font-family: inherit;
+}
+.site-header a {
+    color: black;
+    text-decoration: none;
+    font-weight: bold;
+}
+/* Khung căn giữa tối đa 1400px giúp cân đối logo bên trái và cụm điều hướng - tác vụ bên phải. */
+.header-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    width: 100%;
+    max-width: 1400px;
+    padding: 0 24px;
+    box-sizing: border-box;
+}
+/* Khung bọc logo giữ đúng chiều cao header. */
+.site-header__logo-box {
+    display: flex;
+    align-items: center;
+    height: var(--site-header-height);
+    width: 180px; 
+    
+}
+/* Logo NomNom nghiêng nhẹ -3.48deg đồng bộ nhận diện thương hiệu. */
+.site-header__logo {
+    display: block;
+    height: 42px;
+    width: fit-content;
+    transform: rotate(-3.48deg);
+}
+.site-header__search-icon {
+    height: 30px;
+    width: 30px;
+}
+
+/* ===== Khu vực nút đăng nhập / đăng ký ===== */
+
+/* Cụm điều khiển gồm điều hướng chính, tìm kiếm và đăng nhập; flex-shrink: 0 tránh vỡ bố cục ngang. */
+.site-header__controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: var(--site-header-height);
+    width: auto;
+    gap: 5px;
+    flex-shrink: 0;
+}
+/* Hàng chứa hai nút Đăng ký và Đăng nhập. */
+.site-header__auth {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+}
+.site-header__auth button {
+    min-height: 38px;
+    width: 108px;
+    padding: 4px 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+/* Nút Đăng ký nền vàng thương hiệu kèm bóng lệch xám; rê chuột chuyển sang nền trắng phẳng. */
+#site-header__signup {
+    background-color: #fbc41c;
+    box-shadow: 3.2px 3.2px 3.2px 0 hsl(0, 0%, 50%);
+    border: 0.1px solid black;
+    transition: background-color 0.2s ease-in-out,
+            box-shadow 0.2s ease;
+}
+#site-header__signup:hover {
+    background-color: white;
+    box-shadow: none;
+    border: 0.08px solid black;
+}
+/* Nút Đăng nhập nền trắng kèm bóng lệch vàng; rê chuột đổi sang nền vàng nổi bật. */
+#site-header__login {
+    background-color: white;
+    box-shadow: 3.2px 3.2px 3.2px 0 #fbc41c; 
+    border: none;
+    transition: background-color 0.2s ease-in-out,
+        box-shadow 0.2s ease;
+}
+#site-header__login:hover {
+    background-color: #fbc41c;
+    box-shadow: none;
+    border:0.08px solid black;
+}
+
+/* ===== Thanh điều hướng và menu thả xuống ===== */
+
+/* Dãy mục điều hướng chính nằm ngang trên desktop. */
+.site-header__navigation {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+}
+/* Cụm nút tác vụ bên phải (tìm kiếm + đăng nhập/tài khoản). */
+.site-header__actions {
+    height: 50px;
+    width: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 21px;
+}
+/* Từng mục điều hướng; đặt sẵn viền phải trong suốt để khi mở menu con không bị giật ngang. */
+.site-header__nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    height: var(--site-header-height);
+    padding: 0;
+    gap: 10px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    border-right: 2.31px solid transparent;
+}
+/* Mục "Danh mục" và "Đăng tải công thức": liên kết đơn, không có mũi tên. */
+.site-header__nav-item#site-header__compare a,
+.site-header__nav-item#site-header__upload a{
+    width: auto;
+    padding: 0 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Đổi màu mũi tên sang đen khi mục menu con đang mở trên nền vàng. */
+.site-header__navigation details[open] > summary > .site-header__arrow {
+    filter: brightness(0);
+}
+/* Đặt mốc tọa độ cho bảng menu con thả xuống ngay dưới từng mục. */
+.site-header__navigation .site-header__nav-item{
+    position: relative;
+}
+/* Hiệu ứng gạch chân xám phía dưới khi rê chuột vào mục đang đóng. */
+.site-header__nav-item:not(:has(> details[open])):hover {
+    box-shadow: inset 0 -3.85px 0 hsl(0, 0%, 80%);
+}
+.site-header__navigation summary {
+    height: 30.48px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+/* Đánh dấu mục có menu con đang mở bằng nền vàng và viền phải đen liền mạch với bảng thả xuống. */
+.site-header__nav-item:has(> details[open]) {
+    background-color: #fbc41c;
+    border-right: 2.31px solid black;
+    box-sizing: border-box;
+}
+/* Bảng menu con thả xuống (z-index: 10) neo ngay mép dưới của mục điều hướng. */
+.site-header__navigation details > ul {
+    position: absolute;
+    top: 100%;
+    right: -2px;
+    z-index: 10;
+    border: 2.31px solid black;
+    border-top: none;
+    border-left: none;
+    width: 300px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 0;
+    list-style:none;
+    background-color: #fbc41c;
+}
+/* Mục menu con: li không đệm; chiều cao do nút bên trong quyết định (xem bên dưới). */
+.site-header__navigation details > ul > li {
+    padding: 0;
+    cursor: pointer;
+}
+.site-header__navigation details > ul > li:hover {
+    background-color: #E2B119;
+}
+/* Link và nút phủ cả dòng menu, giữ cách trình bày hiện tại. */
+[data-nomnom-header] [hidden] {
+    display: none !important;
+}
+.site-header__navigation details > ul > li > a,
+.site-header__navigation details > ul > li > button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    /* Không đệm trên/dưới: các mục cách đều nhau nhờ line-height 44px; lề trái 24px cho chữ khỏi sát mép */
+    padding: 0 24px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 44px;
+    text-align: left;
+    cursor: pointer;
+}
+/* Viền tập trung rõ nét khi điều hướng header bằng bàn phím. */
+[data-nomnom-header] :is(a, button, summary):focus-visible {
+    outline: 2px solid #373636;
+    outline-offset: -2px;
+}
+.site-header__search-field:focus-within {
+    outline: 2px solid #373636;
+    outline-offset: 3px;
+}
+/* Thanh thông báo trạng thái toàn chiều rộng ngay dưới header (z-index: 30, nổi trên thanh tìm kiếm). */
+.site-header__status {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 30;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 12px 20px;
+    background: white;
+    border-bottom: 2px solid #fbc41c;
+    font-size: 16px;
+    text-align: center;
+}
+.site-header__actions summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* ===== Nút tìm kiếm và biểu tượng menu di động ===== */
+
+.site-header__search {
+    flex-shrink: 0;
+}
+/* Nút kính lúp mở/đóng thanh tìm kiếm; ẩn mũi tên mặc định của thẻ summary. */
+.site-header__search > summary {
+    width: 52px;
+    height: 52px;
+    cursor: pointer;
+    list-style: none;
+}
+.site-header__search > summary::-webkit-details-marker {
+    display: none;
+}
+/* Ẩn nhãn chữ "Tìm kiếm" và nút hamburger trên màn hình desktop. */
+.site-header__search-label,
+.site-header__menu-toggle {
+    display: none;
+}
+
+/* Biểu tượng 3 gạch (hamburger) tự xoay thành dấu X khi header có class .is-open. */
+.site-header__menu-icon {
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 18px;
+}
+.site-header__menu-icon > span {
+    position: absolute;
+    left: 0;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.site-header__menu-icon > span:nth-child(1) { top: 0; }
+.site-header__menu-icon > span:nth-child(2) { top: 8px; }
+.site-header__menu-icon > span:nth-child(3) { top: 16px; }
+.site-header.is-open .site-header__menu-icon > span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+.site-header.is-open .site-header__menu-icon > span:nth-child(2) {
+    opacity: 0;
+}
+.site-header.is-open .site-header__menu-icon > span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+/* Chuyển đổi giữa biểu tượng kính lúp và dấu đóng theo thuộc tính [open] của thẻ details. */
+.site-header__search > summary > .site-header__search-close-icon {
+    display: none;
+}
+.site-header__search[open] > summary > .site-header__search-open-icon {
+    display: none;
+}
+.site-header__search[open] > summary > .site-header__search-close-icon {
+    display: block;
+}
+
+/* Thanh tìm kiếm trượt xuống toàn chiều rộng phía dưới header (z-index: 20). */
+#site-header__search-bar {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+
+    width: 100%;
+    max-width: none;
+    height: 113px;
+    box-sizing: border-box;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+}
+/* Khung ô nhập tìm kiếm viền đậm kèm bóng lệch vàng thương hiệu. */
+.site-header__search-field {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 995px;
+    max-width: 100%;
+    height: 50px;
+    box-sizing: border-box;
+    padding: 0 19px 0 16px;
+    border: 3px solid #373636;
+    background-color: white;
+    box-shadow: 6px 4px 0 0 #fbc41c;
+}
+.site-header__search-close-icon {
+    height: 32px;
+    width: auto;
+}
+/* Ô nhập từ khóa co giãn chiếm hết khoảng trống còn lại; min-width: 0 tránh tràn khung flex. */
+.site-header__search-field input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 39px;
+    color: black;
+}
+.site-header__search-field input:focus {
+    outline: none;
+}
+.site-header__search-field input::placeholder {
+    color: rgba(0, 0, 0, 0.35);
+    font-style: italic;
+    opacity: 1;
+}
+.site-header__search-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.site-header__search-submit img {
+    display: block;
+}
+
+/* ===== Điểm ngắt responsive cho màn hình vừa và di động ===== */
+
+/* Cửa sổ vừa (<= 1200px): giảm khoảng cách, cỡ chữ và kích thước logo. */
+@media (max-width: 1200px) {
+    .site-header {
+        font-size: 18px;
+    }
+    .header-container {
+        gap: 24px;
+        padding: 0 16px;
+    }
+
+    .site-header__logo-box {
+        width: auto;
+    }
+
+    .site-header__logo {
+        height: 36px;
+    }
+}
+
+/* Tablet / điện thoại (<= 1120px): logo và nút Menu ở một hàng, nhóm điều hướng chuyển thành ngăn kéo. */
+@media (max-width: 1120px) {
+    .site-header {
+        --site-header-height: 72px;
+        font-size: 16px;
+    }
+
+    .header-container {
+        flex-wrap: wrap;
+        gap: 0 16px;
+    }
+
+    .site-header__logo-box {
+        flex-shrink: 0;
+        height: var(--site-header-height);
+    }
+
+    .site-header[data-initialized="true"] .site-header__menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 44px;
+        margin-left: auto;
+        padding: 8px 12px;
+        border: 1px solid #373636;
+        border-radius: 4px;
+        background: white;
+        color: #292929;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .site-header__menu-toggle:hover {
+        background: #fff8dc;
+    }
+
+    .site-header__controls {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        gap: 16px;
+        padding: 12px 16px 20px;
+        background: white;
+    }
+
+    /* Không có JS thì các mục vẫn hiện trong luồng trang để sử dụng được. */
+    .site-header[data-initialized="true"] .site-header__controls {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        max-height: calc(100vh - var(--site-header-height) - 16px);
+        max-height: calc(100dvh - var(--site-header-height) - 16px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-top: 1px solid #dedede;
+        box-shadow: 0 6px 10px rgb(0 0 0 / 12%);
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    .site-header[data-initialized="true"].is-open .site-header__controls {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .site-header__navigation {
+        flex-direction: column;
+        align-items: stretch;
+        flex-shrink: 0;
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .site-header__nav-item {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        padding: 0;
+        border-right: 0;
+    }
+
+    .site-header__nav-item:has(> details[open]) {
+        border-right: 0;
+    }
+
+    .site-header__navigation summary,
+    .site-header__nav-item#site-header__compare a,
+    .site-header__nav-item#site-header__upload a {
+        justify-content: space-between;
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        padding: 10px 12px;
+    }
+
+    /* Menu con trở thành accordion, không nổi ra ngoài màn hình. */
+    .site-header__navigation details > ul {
+        position: static;
+        width: 100%;
+        border: 0;
+        background: #fff8dc;
+    }
+
+    .site-header__navigation details > ul > li > a,
+    .site-header__navigation details > ul > li > button {
+        min-height: 44px;
+        padding: 0 16px;
+        line-height: 44px;
+    }
+
+    .site-header__actions {
+        flex-direction: column;
+        align-items: stretch;
+        flex-shrink: 0;
+        height: auto;
+        gap: 12px;
+    }
+
+    .site-header__auth button {
+        flex: 1;
+        width: auto;
+    }
+
+    .site-header__search > summary {
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #dedede;
+    }
+
+    .site-header__search-label {
+        display: inline;
+    }
+
+    .site-header__search-icon,
+    .site-header__search-close-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    #site-header__search-bar {
+        position: static;
+        height: auto;
+        padding: 12px 4px 8px 0;
+        transform: none;
+    }
+
+    .site-header__search-field {
+        width: 100%;
+        gap: 8px;
+        padding: 0 10px;
+        border-width: 2px;
+        box-shadow: 4px 3px 0 #fbc41c;
+    }
+
+    .site-header__search-field input {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .site-header__search-submit {
+        min-width: 32px;
+        min-height: 32px;
+    }
+}
+
+/* Tôn trọng thiết lập giảm chuyển động của hệ điều hành. */
+@media (prefers-reduced-motion: reduce) {
+    .site-header[data-initialized="true"] .site-header__controls,
+    .site-header .site-header__menu-icon > span {
+        transition: none;
+    }
+}
+
+/* ===== Dòng chào người dùng và tiện ích trợ năng ===== */
+
+/* Dòng chào người dùng trong menu "Góc của tôi" (thêm bằng JS). */
+.site-header__user {
+    padding: 6px 16px;
+    font-weight: 700;
+    opacity: 0.8;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+}
+
+/* Ẩn khỏi mắt nhưng giữ cho trình đọc màn hình và SEO. */
+.sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ===== Tinh chỉnh cho màn hình rộng và liên kết toàn cục ===== */
+
+/* Màn hình rộng (từ 1400px, chuẩn 1920): header mỏng 72px, logo 44px, chữ 18px. */
+@media (min-width: 1400px) {
+    .site-header {
+        --site-header-height: 72px;
+        font-size: 18px;
+    }
+    .site-header__logo { height: 44px; }
+    .site-header__logo-box { width: 200px; }
+    .site-header__auth button {
+        width: 108px;
+        min-height: 36px;
+        padding: 0 4px;
+        font-size: 16px;
+        white-space: nowrap;
+        border-width: 0;
+    }
+    #site-header__signup { border-width: 0; }
+}
+/* Cửa sổ 1121–1399px: menu "Công thức" canh trái để không bị cắt ở mép trái màn hình. */
+@media (max-width: 1399px) and (min-width: 1121px) {
+    .site-header__navigation .site-header__nav-item:first-child details > ul {
+        right: auto;
+        left: 0;
+    }
+}
+
+/* Liên kết không gạch chân mặc định và cân bằng độ dài dòng cho tiêu đề lớn. */
+a { text-decoration: none; }
+h1, h2, h3 { text-wrap: balance; }
+
+/* ===== Nút về đầu trang (components/back-to-top/back-to-top.js) ===== */
+
+/* Nút tròn màu vàng cố định ở góc phải dưới (z-index: 900) để quay nhanh lên đầu trang. */
+.back-to-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    background: #FBC41B;
+    box-shadow: 3px 3px 0 #292929;
+    cursor: pointer;
+}
+
+/* Trạng thái ẩn, rê chuột, tiêu điểm bàn phím và nhấn lún bóng của nút về đầu trang. */
+.back-to-top[hidden] { display: none; }
+.back-to-top:hover { background: #ffd24d; }
+.back-to-top:focus-visible { outline: 3px solid #292929; outline-offset: 3px; }
+.back-to-top:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #292929; }
+
+/* Điện thoại (<= 700px): thu gọn nút về đầu trang còn 44x44px và sát góc hơn. */
+@media (max-width: 700px) {
+    .back-to-top { right: 14px; bottom: 14px; width: 44px; height: 44px; }
+}
